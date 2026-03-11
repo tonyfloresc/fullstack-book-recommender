@@ -32,7 +32,7 @@ public class SecurityConfig {
         http.csrf(csrf -> csrf.disable());
         http.sessionManagement(sm -> sm.sessionCreationPolicy(SessionCreationPolicy.STATELESS));
         http.authorizeHttpRequests(auth -> auth
-                .requestMatchers("/api/auth/**", "/api/books","/uploads/**").permitAll()
+                .requestMatchers("/api/auth/**", "/api/books/**","/uploads/**").permitAll()
                 .anyRequest().authenticated()
         );
         http.authenticationProvider(daoAuthenticationProvider());
