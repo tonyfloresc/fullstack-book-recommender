@@ -1,14 +1,11 @@
-
-
-import React from 'react'
-import BookRecommenderNavBar from '../BookRecommenderComponents/BookRecommenderNavbar'
-import { Outlet } from 'react-router'
-
+import React from "react";
+import { Outlet } from "react-router-dom";
+import BookRecommenderNavBar from "../BookRecommenderComponents/BookRecommenderNavBar";
 export default function Layout() {
-  return (
-    <div>
-        <BookRecommenderNavBar/>
-        <Outlet/>
-    </div>
-  )
+ return (
+<>
+<BookRecommenderNavBar />
+<Outlet />
+</>
+ );
 }
