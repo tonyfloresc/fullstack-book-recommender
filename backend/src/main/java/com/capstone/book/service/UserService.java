@@ -22,7 +22,7 @@ public class UserService {
 
     public User register(RegisterRequest request) {
         String r = (request.getRoles() == null || request.getRoles().isBlank()) ? "USER" : request.getRoles();
-        User u = new User(email, passwordEncoder.encode(rawPassword), r);
+        User u = new User(request.getName(),request.getLastName(),request.getEmail(), passwordEncoder.encode(request.getPassword()), r);
         return repository.save(u);
     }
 
