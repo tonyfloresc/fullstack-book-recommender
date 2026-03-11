@@ -30,6 +30,10 @@ const router = createBrowserRouter([
         element: <BookForm />,
       },
       {
+        path: `/editbook/:id`,
+        element: <BookForm />,
+      },
+      {
         path: "/viewbook",
         element: <ViewBook />,
       },
