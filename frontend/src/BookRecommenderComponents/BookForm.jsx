@@ -8,6 +8,7 @@ import {
   DialogPanel,
   DialogTitle,
 } from "@headlessui/react";
+// import { createBook } from "../conecctions/api";
 
 export default function BookForm() {
   const [isEdit, setIsEdit] = useState(false);
@@ -30,7 +31,7 @@ export default function BookForm() {
     verify();
   }, []);
 
-  const onSubmit = (data) => {
+  const onSubmit = async (data) => {
     const { title, author, date, genre } = data;
 
     const formData = new FormData();
@@ -41,6 +42,8 @@ export default function BookForm() {
     formData.append("genre", genre);
 
     console.log(formData);
+
+    // await createBook()
 
     setIsOpen(true);
   };
