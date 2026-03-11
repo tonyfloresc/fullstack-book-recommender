@@ -114,4 +114,6 @@ public class BookController {
         String m = mime.toLowerCase(Locale.ROOT);
         return m.equals("image/jpeg") || m.equals("image/jpg") || m.equals("image/png");
     }
+
+    //HOla guapisismos
 }
