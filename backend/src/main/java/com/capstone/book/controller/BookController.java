@@ -3,6 +3,8 @@ package com.capstone.book.controller;
 import com.capstone.book.exception.BookException;
 import com.capstone.book.model.Book;
 import com.capstone.book.service.BookService;
+
+import org.springframework.data.domain.Page;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
 import org.springframework.util.StringUtils;
@@ -59,6 +61,17 @@ public class BookController {
     public ResponseEntity<?> newestBooks(){
         return ResponseEntity.ok(service.getMostRecent());
     }
+
+    
+    @GetMapping("/page")
+        public ResponseEntity<Page<Book>> getBooksPaged(
+                @RequestParam(defaultValue = "0") int page,
+                @RequestParam(defaultValue = "10") int size
+        ) {
+            Page<Book> result = service.getBooksPagedRecentFirst(page, size);
+            return ResponseEntity.ok(result);
+        }
+
 
     // ----------------- Minimal helpers -----------------
 
