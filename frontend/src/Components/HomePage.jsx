@@ -144,37 +144,43 @@ export default function HomePage() {
         </div>
 
         <div className="book-grid">
-          {books.map((book) => (
-            <button
-              key={book.bookId}
-              type="button"
-              className="book-card"
-              onClick={() => openModal(book)}
-            >
-              <div className="book-cover-wrap">
-                <img
-                  src={book.coverImage}
-                  alt={book.title}
-                  className="book-cover"
-                  onError={(e) => {
-                    e.currentTarget.src =
-                      "https://placehold.co/600x900/eef4ff/1e293b?text=Book+Cover";
-                  }}
-                />
-              </div>
+          {books.length != 0 ? (
+            <>
+              {books.map((book) => (
+                <button
+                  key={book.bookId}
+                  type="button"
+                  className="book-card"
+                  onClick={() => openModal(book)}
+                >
+                  <div className="book-cover-wrap">
+                    <img
+                      src={book.coverImage}
+                      alt={book.title}
+                      className="book-cover"
+                      onError={(e) => {
+                        e.currentTarget.src =
+                          "https://placehold.co/600x900/eef4ff/1e293b?text=Book+Cover";
+                      }}
+                    />
+                  </div>
 
-              <div className="book-info">
-                <p className="book-genre">{book.genre}</p>
-                <h3>{book.title}</h3>
-                <p className="book-author">{book.author}</p>
+                  <div className="book-info">
+                    <p className="book-genre">{book.genre}</p>
+                    <h3>{book.title}</h3>
+                    <p className="book-author">{book.author}</p>
 
-                <div className="book-meta">
-                  <span>{book.year}</span>
-                  <span>Book #{book.bookId}</span>
-                </div>
-              </div>
-            </button>
-          ))}
+                    <div className="book-meta">
+                      <span>{book.year}</span>
+                      <span>Book #{book.bookId}</span>
+                    </div>
+                  </div>
+                </button>
+              ))}
+            </>
+          ) : (
+            <p>No hay datos</p>
+          )}
         </div>
       </section>
 
