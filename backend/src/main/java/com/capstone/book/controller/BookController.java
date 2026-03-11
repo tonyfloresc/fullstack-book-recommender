@@ -4,11 +4,13 @@ import com.capstone.book.exception.BookException;
 import com.capstone.book.model.Book;
 import com.capstone.book.service.BookService;
 
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.data.domain.Page;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
 import org.springframework.util.StringUtils;
 import org.springframework.web.bind.annotation.*;
+import org.springframework.web.multipart.MultipartFile;
 
 import java.util.Base64;
 import java.util.List;
@@ -17,19 +19,29 @@ import java.util.Locale;
 @RestController
 @RequestMapping("/api/books")
 public class BookController {
+    @Autowired
+    BookService service;
 
-    private final BookService service;
 
-    public BookController(BookService service) {
-        this.service = service;
+
+    @PostMapping(consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
+    public ResponseEntity<?> addBook(
+            @RequestParam("coverImage") MultipartFile image,
+            @RequestParam("title") String title,
+            @RequestParam("author") String author,
+            @RequestParam("publishedDate") String publishedDate,
+            @RequestParam("genre") String genre
+    ) throws BookException {
+
+        Book book = new Book();
+        book.setTitle(title);
+        book.setAuthor(author);
+        book.setPublishedDate(publishedDate);
+        book.setGenre(genre);
+
+        return ResponseEntity.status(201).body(service.addBook(book, image));
     }
 
-    // Create book (expects JSON with Base64 image)
-    @PostMapping(consumes = MediaType.APPLICATION_JSON_VALUE)
-    public ResponseEntity<?> addBook(@RequestBody Book book) throws BookException {
-        //validateAndNormalizeCover(book);
-        return ResponseEntity.status(201).body(service.addBook(book));
-    }
 
     // Read all books
     @GetMapping
@@ -43,12 +55,26 @@ public class BookController {
         return ResponseEntity.ok(service.getBookById(bookId));
     }
 
-    // Update book (expects JSON with Base64 image)
-    @PutMapping(value = "/{bookId}", consumes = MediaType.APPLICATION_JSON_VALUE)
-    public ResponseEntity<?> updateBook(@PathVariable Integer bookId, @RequestBody Book book) throws BookException {
-        //validateAndNormalizeCover(book);
-        return ResponseEntity.status(201).body(service.updateBook(bookId, book));
+
+    @PutMapping(value = "/{bookId}", consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
+    public ResponseEntity<?> updateBook(
+            @PathVariable Integer bookId,
+            @RequestParam("title") String title,
+            @RequestParam("author") String author,
+            @RequestParam("publishedDate") String publishedDate,
+            @RequestParam("genre") String genre,
+            @RequestParam(value = "coverImage", required = false) MultipartFile image // puede venir null
+    ) throws BookException {
+
+        Book updated = new Book();
+        updated.setTitle(title);
+        updated.setAuthor(author);
+        updated.setPublishedDate(publishedDate);
+        updated.setGenre(genre);
+
+        return ResponseEntity.status(200).body(service.updateBook(bookId, updated, image));
     }
+
 
     // Delete book
     @DeleteMapping("/{bookId}")

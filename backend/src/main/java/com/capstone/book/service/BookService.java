@@ -5,24 +5,34 @@ import com.capstone.book.exception.BookException;
 import com.capstone.book.model.Book;
 import com.capstone.book.repository.BookRepository;
 
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.data.domain.*;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import org.springframework.web.multipart.MultipartFile;
 
+import java.io.IOException;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.nio.file.Paths;
+import java.nio.file.StandardCopyOption;
 import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
 import java.util.List;
+import java.util.Objects;
+import java.util.UUID;
 
 @Service
 @Transactional
 public class BookService {
     @Autowired
-    BookRepository bookRepository;
+    private BookRepository bookRepository;
 
-    public BookService(BookRepository bookRepository) {
-        this.bookRepository = bookRepository;
-    }
+    @Value("${app.upload-dir}")
+    private String uploadDir;
+
+
 
     public List<Book> getAllBooks() {
         return bookRepository.findAll();
@@ -33,37 +43,51 @@ public class BookService {
                 .orElseThrow(() -> new BookException("Book not found with ID: " + id));
     }
 
-    public Book addBook(Book book) throws BookException {
-        if (bookRepository.existsByTitleIgnoreCase(book.getTitle())) {
-            throw new BookException("Book with title '" + book.getTitle() + "' already exists");
+
+
+    // CREATE
+    public Book addBook(Book book, MultipartFile image) throws BookException {
+        if (image == null || image.isEmpty()) {
+            throw new BookException("Image is required");
         }
-        //Set the server time when we add a new book
+
+        // Set server time
         LocalDateTime now = LocalDateTime.now();
-        DateTimeFormatter formatter = DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss");
-        String dateString = now.format(formatter);
+        String dateString = now.format(DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss"));
         book.setAddedDate(dateString);
+
+        // Save file
+        String webPath = saveImage(image); // "/uploads/random.jpg"
+        book.setCoverImage(webPath);
+
         return bookRepository.save(book);
     }
 
-    public Book updateBook(Integer id, Book updated) throws BookException {
+    // UPDATE
+    public Book updateBook(Integer id, Book updated, MultipartFile newImage) throws BookException {
         Book existing = bookRepository.findById(id)
-                .orElseThrow(() -> new BookException("Cannot update. Book not found with ID: " + id));
+                .orElseThrow(() -> new BookException("Book not found"));
 
         existing.setTitle(updated.getTitle());
         existing.setAuthor(updated.getAuthor());
         existing.setGenre(updated.getGenre());
         existing.setPublishedDate(updated.getPublishedDate());
-        if (updated.getCoverImage() != null && !updated.getCoverImage().isBlank()) {
-            existing.setCoverImage(updated.getCoverImage());
+
+        if (newImage != null && !newImage.isEmpty()) {
+            deleteStoredImage(existing.getCoverImage());
+            String webPath = saveImage(newImage);
+            existing.setCoverImage(webPath);
         }
 
         return bookRepository.save(existing);
     }
 
+    // DELETE
     public void deleteBook(Integer id) throws BookException {
-        if (!bookRepository.existsById(id)) {
-            throw new BookException("Cannot delete. Book not found with ID: " + id);
-        }
+        Book book = bookRepository.findById(id)
+                .orElseThrow(() -> new BookException("Book not found"));
+
+        deleteStoredImage(book.getCoverImage());
         bookRepository.deleteById(id);
     }
 
@@ -71,17 +95,53 @@ public class BookService {
         return bookRepository.findAllByOrderByAddedDateDesc();
     }
 
-    
+
     public Page<Book> getBooksPagedRecentFirst(int page, int size) {
         if (size <= 0) size = 5; // default: 10
         if (page < 0) page = 0;   // avoid negatives
 
         Pageable pageable = PageRequest.of(
-            page,
-            size
+                page,
+                size
         );
 
         return bookRepository.findAll(pageable);
     }
+
+    // Helper — Save file
+    private String saveImage(MultipartFile file) throws BookException {
+        try {
+            // Create directory if needed
+            Path uploadPath = Paths.get(uploadDir);
+            Files.createDirectories(uploadPath);
+
+            // Extension
+            String original = file.getOriginalFilename();
+            String ext = original.substring(original.lastIndexOf('.'));
+            String filename = UUID.randomUUID() + ext;
+
+            Path target = uploadPath.resolve(filename);
+            Files.copy(file.getInputStream(), target, StandardCopyOption.REPLACE_EXISTING);
+
+            return "/uploads/" + filename;
+
+        } catch (IOException e) {
+            throw new BookException("Error saving image: " + e.getMessage());
+        }
+    }
+
+    // Helper — Delete file
+    private void deleteStoredImage(String webPath) {
+        if (webPath == null || webPath.isEmpty()) return;
+
+        String filename = Paths.get(webPath).getFileName().toString();
+        Path path = Paths.get(uploadDir).resolve(filename);
+
+        try {
+            Files.deleteIfExists(path);
+        } catch (IOException ignored) {}
+    }
+
+
 
 }
