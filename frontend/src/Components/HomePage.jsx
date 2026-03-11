@@ -1,112 +1,11 @@
 import React, { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import "./HomePage.css";
-
-const books = [
-  {
-    id: 1,
-    title: "1984",
-    author: "George Orwell",
-    genre: "Dystopian",
-    year: "1949",
-    cover: "https://covers.openlibrary.org/b/isbn/9780451524935-L.jpg",
-    synopsis:
-      "A chilling vision of a totalitarian future where surveillance, censorship, and manipulation control every aspect of human life.",
-  },
-  {
-    id: 2,
-    title: "Dune",
-    author: "Frank Herbert",
-    genre: "Science Fiction",
-    year: "1965",
-    cover: "https://covers.openlibrary.org/b/isbn/9780441172719-L.jpg",
-    synopsis:
-      "An epic science fiction saga about politics, prophecy, ecology, and power on the desert planet Arrakis.",
-  },
-  {
-    id: 3,
-    title: "The Hobbit",
-    author: "J.R.R. Tolkien",
-    genre: "Fantasy",
-    year: "1937",
-    cover: "https://covers.openlibrary.org/b/isbn/9780547928227-L.jpg",
-    synopsis:
-      "Bilbo Baggins is drawn into an unexpected adventure involving dwarves, dragons, and the discovery of courage within himself.",
-  },
-  {
-    id: 4,
-    title: "Pride and Prejudice",
-    author: "Jane Austen",
-    genre: "Classic",
-    year: "1813",
-    cover: "https://covers.openlibrary.org/b/isbn/9780141439518-L.jpg",
-    synopsis:
-      "A sharp and elegant story of love, class, family, and misunderstanding centered on Elizabeth Bennet and Mr. Darcy.",
-  },
-  {
-    id: 5,
-    title: "The Great Gatsby",
-    author: "F. Scott Fitzgerald",
-    genre: "Classic",
-    year: "1925",
-    cover: "https://covers.openlibrary.org/b/isbn/9780743273565-L.jpg",
-    synopsis:
-      "A portrait of ambition, excess, longing, and illusion in the glittering but hollow world of the Jazz Age.",
-  },
-  {
-    id: 6,
-    title: "To Kill a Mockingbird",
-    author: "Harper Lee",
-    genre: "Fiction",
-    year: "1960",
-    cover: "https://covers.openlibrary.org/b/isbn/9780061120084-L.jpg",
-    synopsis:
-      "A powerful coming-of-age novel that confronts injustice, racism, and morality through the eyes of Scout Finch.",
-  },
-  {
-    id: 7,
-    title: "The Alchemist",
-    author: "Paulo Coelho",
-    genre: "Adventure",
-    year: "1988",
-    cover: "https://covers.openlibrary.org/b/isbn/9780061122415-L.jpg",
-    synopsis:
-      "A philosophical journey about destiny, personal dreams, and the lessons found while pursuing one’s purpose.",
-  },
-  {
-    id: 8,
-    title: "Harry Potter and the Sorcerer's Stone",
-    author: "J.K. Rowling",
-    genre: "Fantasy",
-    year: "1997",
-    cover: "https://covers.openlibrary.org/b/isbn/9780590353427-L.jpg",
-    synopsis:
-      "Harry discovers that he is a wizard and begins a magical journey full of friendship, mystery, and wonder.",
-  },
-  {
-    id: 9,
-    title: "One Hundred Years of Solitude",
-    author: "Gabriel García Márquez",
-    genre: "Magical Realism",
-    year: "1967",
-    cover: "https://covers.openlibrary.org/b/isbn/9780060883287-L.jpg",
-    synopsis:
-      "The story of the Buendía family unfolds across generations in a richly imaginative world where history and myth merge.",
-  },
-  {
-    id: 10,
-    title: "The Catcher in the Rye",
-    author: "J.D. Salinger",
-    genre: "Fiction",
-    year: "1951",
-    cover: "https://covers.openlibrary.org/b/isbn/9780316769488-L.jpg",
-    synopsis:
-      "Holden Caulfield recounts his restless wandering through New York while struggling with loneliness, grief, and identity.",
-  },
-];
+import { getAllBooks } from "../conecctions/api";
 
 export default function HomePage() {
   const [selectedBook, setSelectedBook] = useState(null);
+  const [books, setBooks] = useState([]);
 
   const openModal = (book) => {
     setSelectedBook(book);
@@ -115,6 +14,22 @@ export default function HomePage() {
   const closeModal = () => {
     setSelectedBook(null);
   };
+
+  useEffect(() => {
+    const getBooks = async () => {
+      try {
+        const response = await getAllBooks();
+        if (response != null) {
+          setBooks(response);
+        }
+      } catch (error) {
+        console.log(error);
+      }
+    };
+    getBooks();
+  }, []);
+
+  console.log(books);
 
   useEffect(() => {
     const handleEscape = (event) => {
@@ -139,9 +54,7 @@ export default function HomePage() {
       <section id="hero" className="hero-section">
         <div className="hero-copy">
           <p className="hero-kicker">CURATE STORIES WITH STYLE</p>
-          <h1>
-            Turn book recommendations into an elegant digital experience.
-          </h1>
+          <h1>Turn book recommendations into an elegant digital experience.</h1>
           <p className="hero-text">
             Book Finder helps BookRecommenders create, manage and present book
             collections with a polished interface that feels premium from the
@@ -233,14 +146,14 @@ export default function HomePage() {
         <div className="book-grid">
           {books.map((book) => (
             <button
-              key={book.id}
+              key={book.bookId}
               type="button"
               className="book-card"
               onClick={() => openModal(book)}
             >
               <div className="book-cover-wrap">
                 <img
-                  src={book.cover}
+                  src={book.coverImage}
                   alt={book.title}
                   className="book-cover"
                   onError={(e) => {
@@ -257,7 +170,7 @@ export default function HomePage() {
 
                 <div className="book-meta">
                   <span>{book.year}</span>
-                  <span>Book #{book.id}</span>
+                  <span>Book #{book.bookId}</span>
                 </div>
               </div>
             </button>
@@ -333,7 +246,9 @@ export default function HomePage() {
           <div className="module-tile">
             <span>04</span>
             <h3>Manage Catalog</h3>
-            <p>Edit and refine the collection as trends and interests evolve.</p>
+            <p>
+              Edit and refine the collection as trends and interests evolve.
+            </p>
           </div>
         </div>
       </section>
