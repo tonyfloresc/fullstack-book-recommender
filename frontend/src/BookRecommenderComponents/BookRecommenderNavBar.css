@@ -1,22 +1,28 @@
 .topbar-shell {
  position: sticky;
  top: 0;
+ left: 0;
+ right: 0;
  z-index: 100;
- padding: 24px 24px 0;
+ padding: 0;
+ margin: 0;
+ width: 100%;
 }
 .topbar {
- width: min(1200px, 100%);
- margin: 0 auto;
- padding: 18px 24px;
- border-radius: 999px;
- background: rgba(255, 255, 255, 0.75);
+ width: 100%;
+ margin: 0;
+ padding: 18px 32px;
+ border-radius: 0;
+ background: rgba(255, 255, 255, 0.92);
  backdrop-filter: blur(14px);
- border: 1px solid rgba(255, 255, 255, 0.75);
- box-shadow: 0 12px 32px rgba(15, 23, 42, 0.08);
+ border: none;
+ border-bottom: 1px solid rgba(15, 23, 42, 0.08);
+ box-shadow: 0 8px 24px rgba(15, 23, 42, 0.08);
  display: flex;
  justify-content: space-between;
  align-items: center;
  gap: 20px;
+ box-sizing: border-box;
 }
 .brand-block-link {
  text-decoration: none;
@@ -100,9 +106,9 @@
 }
 @media (max-width: 1120px) {
  .topbar {
-   border-radius: 28px;
    flex-direction: column;
    align-items: flex-start;
+   padding: 18px 20px;
  }
  .topbar-nav,
  .topbar-actions {
@@ -112,11 +118,8 @@
  }
 }
 @media (max-width: 560px) {
- .topbar-shell {
-   padding: 16px 14px 0;
- }
  .topbar {
-   padding: 18px;
+   padding: 16px 14px;
  }
  .topbar-nav {
    gap: 14px;
