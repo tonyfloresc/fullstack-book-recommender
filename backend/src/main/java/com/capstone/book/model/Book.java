@@ -26,8 +26,7 @@ public class Book {
     @NotBlank
     private String addedDate;
 
-    @Lob
-    @Column(name = "image", nullable = false,columnDefinition = "LONGBLOB")
+    @Column(name = "image", nullable = false)
     private String coverImage;
 
     public Integer getBookId() {
