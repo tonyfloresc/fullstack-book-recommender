@@ -25,7 +25,7 @@ public class BookController {
     // Create book (expects JSON with Base64 image)
     @PostMapping(consumes = MediaType.APPLICATION_JSON_VALUE)
     public ResponseEntity<?> addBook(@RequestBody Book book) throws BookException {
-        validateAndNormalizeCover(book);
+        //validateAndNormalizeCover(book);
         return ResponseEntity.status(201).body(service.addBook(book));
     }
 
@@ -44,7 +44,7 @@ public class BookController {
     // Update book (expects JSON with Base64 image)
     @PutMapping(value = "/{bookId}", consumes = MediaType.APPLICATION_JSON_VALUE)
     public ResponseEntity<?> updateBook(@PathVariable Integer bookId, @RequestBody Book book) throws BookException {
-        validateAndNormalizeCover(book);
+        //validateAndNormalizeCover(book);
         return ResponseEntity.status(201).body(service.updateBook(bookId, book));
     }
 
@@ -53,6 +53,11 @@ public class BookController {
     public ResponseEntity<?> deleteBook(@PathVariable Integer bookId) throws BookException {
         service.deleteBook(bookId);
         return ResponseEntity.ok("Book deleted successfully");
+    }
+
+    @GetMapping("/newest")
+    public ResponseEntity<?> newestBooks(){
+        return ResponseEntity.ok(service.getMostRecent());
     }
 
     // ----------------- Minimal helpers -----------------
@@ -115,5 +120,5 @@ public class BookController {
         return m.equals("image/jpeg") || m.equals("image/jpg") || m.equals("image/png");
     }
 
-    //HOla guapisismos
+    
 }

@@ -8,6 +8,8 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.time.LocalDateTime;
+import java.time.format.DateTimeFormatter;
 import java.util.List;
 
 @Service
@@ -33,6 +35,11 @@ public class BookService {
         if (bookRepository.existsByTitleIgnoreCase(book.getTitle())) {
             throw new BookException("Book with title '" + book.getTitle() + "' already exists");
         }
+        //Set the server time when we add a new book
+        LocalDateTime now = LocalDateTime.now();
+        DateTimeFormatter formatter = DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss");
+        String dateString = now.format(formatter);
+        book.setAddedDate(dateString);
         return bookRepository.save(book);
     }
 
@@ -56,5 +63,9 @@ public class BookService {
             throw new BookException("Cannot delete. Book not found with ID: " + id);
         }
         bookRepository.deleteById(id);
+    }
+
+    public List<Book> getMostRecent(){
+        return bookRepository.findAllByOrderByAddedDateDesc();
     }
 }
