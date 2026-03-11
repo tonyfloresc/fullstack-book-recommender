@@ -1,51 +1,45 @@
-
-import { Link, useNavigate } from 'react-router-dom';
-import { useState } from 'react';
-import './BookRecommenderNavBar.css';
-
+import React from "react";
+import { Link, NavLink } from "react-router-dom";
+import "./BookRecommenderNavBar.css";
 export default function BookRecommenderNavBar() {
-  const [open, setOpen] = useState(false);
-  const navigate = useNavigate();
-
-  return (
-    <nav className="brn-nav" role="navigation" aria-label="Main Navigation">
-      <div className="brn-brand">
-        <Link to="/home" className="brn-title" aria-label="Go to Home">
-          BookFinder
-        </Link>
-      </div>
-
-      <ul className="brn-links">
-        <li>
-          <Link to="/home">Home</Link>
-        </li>
-
-        <li className="brn-dropdown">
-          <button
-            className="brn-dropbtn"
-            onClick={() => setOpen(o => !o)}
-            aria-haspopup="menu"
-            aria-expanded={open}
-          >
-            Book ▾
-          </button>
-
-          {open && (
-            <div
-              className="brn-dropdown-content"
-              role="menu"
-              onClick={() => setOpen(false)}
-            >
-              <button role="menuitem" onClick={() => navigate('/newbook')}>
-                Add Book
-              </button>
-              <button role="menuitem" onClick={() => navigate('/viewbook')}>
-                View Book
-              </button>
-            </div>
-          )}
-        </li>
-      </ul>
-    </nav>
-  );
+ return (
+<header className="topbar-shell">
+<div className="topbar">
+<Link to="/home" className="brand-block-link">
+<div className="brand-block">
+<span className="brand-mark">BF</span>
+<div>
+<h2>Book Finder</h2>
+<p>Exclusive tools for BookRecommenders</p>
+</div>
+</div>
+</Link>
+<nav className="topbar-nav">
+<a href="/home">Home</a>
+<a href="/home#modules">Modules</a>
+<a href="/home#features">Features</a>
+<a href="/home#inventory">Library</a>
+<a href="/home#contact">Contact</a>
+</nav>
+<div className="topbar-actions">
+<NavLink
+           to="/viewbook"
+           className={({ isActive }) =>
+             isActive ? "nav-action secondary-action active-action" : "nav-action secondary-action"
+           }
+>
+           View Books
+</NavLink>
+<NavLink
+           to="/newbook"
+           className={({ isActive }) =>
+             isActive ? "nav-action primary-action active-action" : "nav-action primary-action"
+           }
+>
+           Add Book
+</NavLink>
+</div>
+</div>
+</header>
+ );
 }
