@@ -1,12 +1,21 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { useForm } from "react-hook-form";
-import { Link, useNavigate } from "react-router";
+import {  useNavigate, useParams } from "react-router";
+
+import {
+  Description,
+  Dialog,
+  DialogPanel,
+  DialogTitle,
+} from "@headlessui/react";
 
 export default function BookForm() {
+  const [isEdit, setIsEdit] = useState(false);
+  let [isOpen, setIsOpen] = useState(false);
 
-    const [isEdit, setIsEdit] = useState(false)
+  const navigate = useNavigate();
 
-    const navigate = useNavigate()
+  const param = useParams();
 
   const {
     register,
@@ -14,24 +23,32 @@ export default function BookForm() {
     formState: { errors },
   } = useForm();
 
-  const onSubmit = (data) => {
+  useEffect(() => {
+    const verify = async () => {
+      param.id ? setIsEdit(true) : setIsEdit(false);
+    };
+    verify();
+  }, []);
 
-    const {title,author,date,genre} = data
+  const onSubmit = (data) => {
+    const { title, author, date, genre } = data;
 
     const formData = new FormData();
-    formData.append("image", data.image[0])
-    formData.append("title", title)
-    formData.append("author", author)
-    formData.append("date", date)
-    formData.append("genre", genre)
+    formData.append("image", data.image[0]);
+    formData.append("title", title);
+    formData.append("author", author);
+    formData.append("date", date);
+    formData.append("genre", genre);
 
     console.log(formData);
+
+    setIsOpen(true);
   };
 
   const hoy = new Date();
   const fechaMaxima = new Date(hoy.getTime() - hoy.getTimezoneOffset() * 60000)
     .toISOString()
-    .split('T')[0];
+    .split("T")[0];
 
   return (
     <div className="min-h-screen">
@@ -46,7 +63,9 @@ export default function BookForm() {
           >
             Back
           </button>
-          <h1 className=" font-bold text-3xl text-center">Create New Book</h1>
+          <h1 className=" font-bold text-3xl text-center">
+            {isEdit ? "Edit book" : "Create New Book"}
+          </h1>
 
           <div className=" flex flex-col px-3">
             <div className=" flex flex-col gap-y-5 mb-5">
@@ -143,16 +162,53 @@ export default function BookForm() {
                   Cover image is required
                 </p>
               )}
+
+              {isEdit && (
+                <div className=" flex justify-center">
+                  <img
+                    src="../public/warning.png"
+                    alt="Image1"
+                    className="h-1/4 w-2/4"
+                  />
+                </div>
+              )}
             </div>
 
             <input
               type="submit"
-              value={`Add Book`}
-              className=" bg-blue-500 hover:bg-blue-700 cursor-pointer text-white px-2 py-2 w-full"
+              value={`${isEdit ? "Update Book" : "Add Book"}`}
+              className=" bg-blue-500 hover:bg-blue-700 cursor-pointer text-white px-2 py-2 w-full rounded-md"
             />
           </div>
         </div>
       </form>
+
+      <Dialog
+        open={isOpen}
+        onClose={() => setIsOpen(false)}
+        className="relative z-50"
+      >
+        <div className="fixed inset-0 bg-black/50">
+          <div className="fixed inset-0 flex w-screen items-center justify-center p-4">
+            <DialogPanel className="max-w-lg space-y-4 border-2 border-gray-100 shadow-2xl bg-white py-7 px-12 rounded-2xl">
+              <DialogTitle className="">
+                {isEdit
+                  ? "Book added successfully!"
+                  : "Book updated successfully!"}
+              </DialogTitle>
+
+              <div className="flex justify-center">
+                <button
+                  onClick={() => setIsOpen(false)}
+                  className=" bg-blue-600 text-white hover:bg-blue-800 cursor-pointer px-8 py-2 rounded-xl"
+                >
+                  Close
+                </button>
+              </div>
+            </DialogPanel>
+          </div>
+        </div>
+      </Dialog>
     </div>
   );
 }
