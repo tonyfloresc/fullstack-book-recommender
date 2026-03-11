@@ -4,6 +4,8 @@ package com.capstone.book.service;
 import com.capstone.book.exception.BookException;
 import com.capstone.book.model.Book;
 import com.capstone.book.repository.BookRepository;
+
+import org.springframework.data.domain.*;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -68,4 +70,18 @@ public class BookService {
     public List<Book> getMostRecent(){
         return bookRepository.findAllByOrderByAddedDateDesc();
     }
+
+    
+    public Page<Book> getBooksPagedRecentFirst(int page, int size) {
+        if (size <= 0) size = 5; // default: 10
+        if (page < 0) page = 0;   // avoid negatives
+
+        Pageable pageable = PageRequest.of(
+            page,
+            size
+        );
+
+        return bookRepository.findAll(pageable);
+    }
+
 }
