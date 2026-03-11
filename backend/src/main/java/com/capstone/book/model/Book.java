@@ -23,6 +23,9 @@ public class Book {
     @NotBlank
     private String publishedDate;
 
+    @NotBlank
+    private String addedDate;
+
     @Lob
     @Column(name = "image", nullable = false,columnDefinition = "LONGBLOB")
     private String coverImage;
@@ -74,4 +77,13 @@ public class Book {
     public void setCoverImage(String coverImage) {
         this.coverImage = coverImage;
     }
+
+    public String getAddedDate() {
+        return addedDate;
+    }
+
+    public void setAddedDate(String addedDate) {
+        this.addedDate = addedDate;
+    }
+
 }
