@@ -59,7 +59,7 @@ public class BookController {
 
 
     @PutMapping(value = "/{bookId}", consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
-    @PreAuthorize("hasRole('ADMIN')")
+    //@PreAuthorize("hasRole('ADMIN')")
     public ResponseEntity<?> updateBook(
             @PathVariable Integer bookId,
             @RequestParam("title") String title,
@@ -81,7 +81,7 @@ public class BookController {
 
     // Delete book
     @DeleteMapping("/{bookId}")
-    @PreAuthorize("hasRole('ADMIN')")
+    //@PreAuthorize("hasRole('ADMIN')")
     public ResponseEntity<?> deleteBook(@PathVariable Integer bookId) throws BookException {
         service.deleteBook(bookId);
         return ResponseEntity.ok("Book deleted successfully");

@@ -24,6 +24,9 @@ public class Book {
     private String genre;
 
     @NotBlank
+    private String description;
+
+    @NotBlank
     private String publishedDate;
 
     @NotBlank
@@ -42,6 +45,29 @@ public class Book {
         uniqueConstraints = @UniqueConstraint(columnNames = {"book_id", "library_id"})
     )
     private Set<Library> libraries = new HashSet<>();
+
+    public Book() {
+    }
+
+    public Book(Integer bookId, String title, String author, String genre, String description, String publishedDate, String addedDate, String coverImage, Set<Library> libraries) {
+        this.bookId = bookId;
+        this.title = title;
+        this.author = author;
+        this.genre = genre;
+        this.description = description;
+        this.publishedDate = publishedDate;
+        this.addedDate = addedDate;
+        this.coverImage = coverImage;
+        this.libraries = libraries;
+    }
+
+    public String getDescription() {
+        return description;
+    }
+
+    public void setDescription(String description) {
+        this.description = description;
+    }
 
     public Integer getBookId() {
         return bookId;
