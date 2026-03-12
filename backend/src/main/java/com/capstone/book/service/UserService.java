@@ -26,6 +26,10 @@ public class UserService {
         return repository.save(u);
     }
 
+    public User findByEmail(String email){
+        return repository.findByEmail(email).get();
+    }
+
     public boolean existsByEmail(String username) {
         return repository.existsByEmail(username);
     }
