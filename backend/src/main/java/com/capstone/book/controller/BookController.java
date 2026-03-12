@@ -42,6 +42,7 @@ public class BookController {
         book.setDescription(description);
         book.setPublishedDate(publishedDate);
         book.setGenre(genre);
+        
 
         return ResponseEntity.status(201).body(service.addBook(book, image));
     }
