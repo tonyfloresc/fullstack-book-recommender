@@ -153,13 +153,9 @@ export default function HomePage() {
                 >
                   <div className="book-cover-wrap">
                     <img
-                      src={book.coverImage}
+                      src={`http://localhost:8080`+book.coverImage}
                       alt={book.title}
                       className="book-cover"
-                      onError={(e) => {
-                        e.currentTarget.src =
-                          "https://placehold.co/600x900/eef4ff/1e293b?text=Book+Cover";
-                      }}
                     />
                   </div>
 
@@ -291,7 +287,7 @@ export default function HomePage() {
             <div className="modal-content">
               <div className="modal-image-wrap">
                 <img
-                  src={selectedBook.cover}
+                  src={`http://localhost:8080`+selectedBook.coverImage}
                   alt={selectedBook.title}
                   className="modal-book-cover"
                   onError={(e) => {
