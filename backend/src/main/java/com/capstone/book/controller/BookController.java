@@ -26,7 +26,7 @@ public class BookController {
 
 
     @PostMapping(consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
-    //@PreAuthorize("hasRole('ADMIN')")
+    @PreAuthorize("hasRole('ADMIN')")
     public ResponseEntity<?> addBook(
             @RequestParam("coverImage") MultipartFile image,
             @RequestParam("title") String title,
@@ -60,7 +60,7 @@ public class BookController {
 
 
     @PutMapping(value = "/{bookId}", consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
-    //@PreAuthorize("hasRole('ADMIN')")
+    @PreAuthorize("hasRole('ADMIN')")
     public ResponseEntity<?> updateBook(
             @PathVariable Integer bookId,
             @RequestParam("title") String title,
@@ -82,7 +82,7 @@ public class BookController {
 
     // Delete book
     @DeleteMapping("/{bookId}")
-    //@PreAuthorize("hasRole('ADMIN')")
+    @PreAuthorize("hasRole('ADMIN')")
     public ResponseEntity<?> deleteBook(@PathVariable Integer bookId) throws BookException {
         service.deleteBook(bookId);
         return ResponseEntity.ok("Book deleted successfully");
@@ -104,14 +104,14 @@ public class BookController {
         }
 
     @PostMapping("/{bookId}/{libId}")
-    //@PreAuthorize("hasRole('ADMIN')")
+    @PreAuthorize("hasRole('ADMIN')")
     public ResponseEntity<?> addLibraryToBook(
         @PathVariable("bookId") Integer bookId,
         @PathVariable("libId") Long libraryId
     ){
         return ResponseEntity.status(201).body(service.addLibraryToBook(bookId, libraryId));
     }
-    //@PreAuthorize("hasRole('ADMIN')")
+    @PreAuthorize("hasRole('ADMIN')")
     @DeleteMapping("/{bookId}/{libId}")
     public ResponseEntity<?> deleteLibraryToBook(
         @PathVariable("bookId") Integer bookId,
@@ -121,7 +121,7 @@ public class BookController {
     }
 
     @PostMapping("/collection/{bookId}")
-    //@PreAuthorize("hasRole('ADMIN')")
+    @PreAuthorize("hasRole('ADMIN')")
     public ResponseEntity<?> addLibrariesToBook(
         @PathVariable("bookId") Integer bookId,
         @RequestParam("libraryIds") List<Long> libraryId
