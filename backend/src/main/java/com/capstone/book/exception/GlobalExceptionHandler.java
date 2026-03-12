@@ -27,6 +27,7 @@ public class GlobalExceptionHandler {
 
     @ExceptionHandler(Exception.class)
     public ResponseEntity<Object> handleGeneralException(HttpServletRequest req, Exception ex) throws Exception {
+        System.out.println(ex.fillInStackTrace());
         String uri = req.getRequestURI();
         if (uri != null && (uri.startsWith("/v3/api-docs") || uri.startsWith("/swagger-ui"))) {
             throw ex;
@@ -46,14 +47,14 @@ public class GlobalExceptionHandler {
         ));
     }
     @ExceptionHandler(BadCredentialsException.class)
-    public ResponseEntity<Object> BadCredentialsException(BadCredentialsException ex) {
+    public ResponseEntity<Object> badCredentialsException(BadCredentialsException ex) {
         return ResponseEntity.status(HttpStatus.UNAUTHORIZED).body(Map.of(
                 "message", ex.getMessage()+" please check your email and password"
         ));
     }
 
     @ExceptionHandler(HttpMediaTypeNotSupportedException.class)
-    public ResponseEntity<Object> BadCredentialsException(HttpMediaTypeNotSupportedException ex) {
+    public ResponseEntity<Object> httpMediaTypeNotSupportedException(HttpMediaTypeNotSupportedException ex) {
         return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(Map.of(
                 "timestamp", Instant.now().toString(),
                 "message", ex.getMessage()+" make sure your content type"

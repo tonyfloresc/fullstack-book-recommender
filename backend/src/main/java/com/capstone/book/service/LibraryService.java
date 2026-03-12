@@ -22,7 +22,6 @@ public class LibraryService {
     private BookRepository bookRepo;
 
     public Library createLibrary(Library library){
-        System.out.println(library.getName());
         return libraryRepo.save(library);
     }
 
