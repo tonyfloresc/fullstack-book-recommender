@@ -71,6 +71,7 @@ public class BookService {
         existing.setTitle(updated.getTitle());
         existing.setAuthor(updated.getAuthor());
         existing.setGenre(updated.getGenre());
+        existing.setDescription(updated.getDescription());
         existing.setPublishedDate(updated.getPublishedDate());
 
         if (newImage != null && !newImage.isEmpty()) {
