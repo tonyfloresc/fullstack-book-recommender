@@ -40,8 +40,8 @@ public class AuthController {
             return ResponseEntity.status(HttpStatus.CONFLICT).body("username already exists");
         }
         User user = userService.register(request);
-        String token = jwtUtil.generateToken(user.getEmail());
-        return ResponseEntity.ok(new AuthResponse(token,user.getRoles()));
+        String token = jwtUtil.generateToken(user.getEmail(), user.getRoles());
+        return ResponseEntity.ok(new AuthResponse(token));
     }
 
     @PostMapping("/login")
@@ -49,7 +49,7 @@ public class AuthController {
         Authentication authentication = authenticationManager.authenticate(
                 new UsernamePasswordAuthenticationToken(request.getEmail(), request.getPassword())
         );
-        String token = jwtUtil.generateToken(authentication.getName());
-        return ResponseEntity.ok(new AuthResponse(token,userService.findByEmail(request.getEmail()).getRoles()));
+        String token = jwtUtil.generateToken(authentication.getName(),userService.findByEmail(request.getEmail()).getRoles());
+        return ResponseEntity.ok(new AuthResponse(token));
     }
 }
