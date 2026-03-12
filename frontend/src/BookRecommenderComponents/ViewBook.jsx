@@ -1,5 +1,6 @@
-import { useEffect, useMemo, useState } from 'react';
-import { Link, useNavigate } from 'react-router-dom';
+import { useEffect, useState } from 'react';
+import { useNavigate } from 'react-router-dom';
+import { ConfirmDialog, confirmDialog } from 'primereact/confirmdialog';
 import './ViewBook.css';
 
 export default function ViewBook() {
@@ -8,7 +9,6 @@ export default function ViewBook() {
   const [books, setBooks] = useState([]);
   const [loading, setLoading] = useState(true);
   const [err, setErr] = useState('');
-  const [pendingDelete, setPendingDelete] = useState(null); // {id, title}
 
   useEffect(() => {
     let isMounted = true;
@@ -18,7 +18,7 @@ export default function ViewBook() {
         setLoading(true);
         setErr('');
 
-        // (sin API) cuando conectes la api quita esto  
+        // quitalo cuando conectes API
         await new Promise(r => setTimeout(r, 400));
         const mock = [
           {
@@ -27,18 +27,65 @@ export default function ViewBook() {
             author: 'James Clear',
             publicationDate: '2024-10-01',
             genre: 'Self-Help',
+            description:
+              'In Atomic Habits, James Clear gives readers advice on breaking any habit which negatively affects them—such as procrastinating or succumbing to an addiction—as well as replacing it with a positive habit, such as working efficiently or abstaining from an addiction.',
+            availableLibraries: 'Vasconselos',
             coverUrl: '/atomic_habits_cover.jpeg',
           },
-        ];//hasta aqui 
+          {id: 2,
+            title: 'Atomic book2',
+            author: 'James',
+            publicationDate: '2024-02-01',
+            genre: 'Fiction',
+            description:
+              'In Atomic Habits, James Clear gives readers advice on breaking any habit which negatively affects them—such as procrastinating or succumbing to an addiction—as well as replacing it with a positive habit, such as working efficiently or abstaining from an addiction.',
+            availableLibraries: 'Vasconselos',
+            coverUrl: '/pinoccio.jpg',},
+            {id: 3,
+            title: 'Odisea',
+            author: 'Homero',
+            publicationDate: '2024-02-01',
+            genre: 'Greeks',
+            description:
+              'In Atomic Habits, James Clear gives readers advice on breaking any habit which negatively affects them—such as procrastinating or succumbing to an addiction—as well as replacing it with a positive habit, such as working efficiently or abstaining from an addiction.',
+            availableLibraries: 'Vasconselos',
+            coverUrl: '/Odisea.jpg',},
+            {id: 4,
+            title: 'Anne of Green gables',
+            author: 'James',
+            publicationDate: '2024-02-01',
+            genre: 'Fiction',
+            description:
+              'In Atomic Habits, James Clear gives readers advice on breaking any habit which negatively affects them—such as procrastinating or succumbing to an addiction—as well as replacing it with a positive habit, such as working efficiently or abstaining from an addiction.',
+            availableLibraries: 'Vasconselos',
+            coverUrl: '/anne.jpg',},
+            {id: 5,
+            title: 'El amor en tiempos de colera',
+            author: 'James',
+            publicationDate: '2024-02-01',
+            genre: 'Fiction',
+            description:
+              'In Atomic Habits, James Clear gives readers advice on breaking any habit which negatively affects them—such as procrastinating or succumbing to an addiction—as well as replacing it with a positive habit, such as working efficiently or abstaining from an addiction.',
+            availableLibraries: 'Vasconselos',
+            coverUrl: '/amor.jpg',},
+            {id: 6,
+            title: 'Yo el gato',
+            author: 'James',
+            publicationDate: '2024-02-01',
+            genre: 'Fiction',
+            description:
+              'In Atomic Habits, James Clear gives readers advice on breaking any habit which negatively affects them—such as procrastinating or succumbing to an addiction—as well as replacing it with a positive habit, such as working efficiently or abstaining from an addiction.',
+            availableLibraries: 'Vasconselos',
+            coverUrl: '/yoelgato.jpg',}
+        ];
         if (isMounted) setBooks(mock);
 
-        // MODO API 
+        // MODO API:
         // const res = await fetch('http://localhost:3000/api/books');
         // if (!res.ok) throw new Error('Failed to fetch');
         // const data = await res.json();
         // if (isMounted) setBooks(data);
-
-      } catch (e) {
+      } catch {
         if (isMounted) setErr('Could not load books. Please try again later.');
       } finally {
         if (isMounted) setLoading(false);
@@ -49,119 +96,108 @@ export default function ViewBook() {
     return () => { isMounted = false; };
   }, []);
 
-  // ------- Acciones -------
+  // ------- Actions -------
   function onEdit(id) {
     navigate(`/editbook/${id}`);
   }
 
   function onAskDelete(book) {
-    setPendingDelete({ id: book.id, title: book.title });
+    confirmDialog({
+      message: `Delete “${book.title}”?`,
+      header: 'Confirm Delete',
+      icon: 'pi pi-exclamation-triangle',
+      defaultFocus: 'reject',
+      acceptLabel: 'Yes, Delete',
+      rejectLabel: 'Cancel',
+      acceptClassName: 'p-button-danger',
+      accept: async () => {
+        try {
+          // API real:
+          // const res = await fetch(`http://localhost:3000/api/books/${book.id}`, { method: 'DELETE' });
+          // if (!res.ok) throw new Error('Failed to delete');
+
+          setBooks(prev => prev.filter(b => b.id !== book.id));
+        } catch {
+          alert('Error deleting the book. Please try again.');
+        }
+      },
+      reject: () => {}
+    });
   }
 
-  function closeDeletePopup() {
-    setPendingDelete(null);
-  }
-
-  async function handleConfirmDelete() {
-    if (!pendingDelete) return;
-    try {
-      // MODO API 
-      // const res = await fetch(`http://localhost:3000/api/books/${pendingDelete.id}`, { method: 'DELETE' });
-      // if (!res.ok) throw new Error('Failed to delete');
-
-      // simular borrado local
-      setBooks(prev => prev.filter(b => b.id !== pendingDelete.id));
-    } catch (e) {
-      alert('Error deleting the book. Please try again.');
-    } finally {
-      closeDeletePopup();
-    }
-  }
-
-  // ------- Render -------
   if (loading) {
     return (
-      <div className="vb-wrap">
-        <h1 className="vb-title">Books</h1>
+      <div className="vb-wrap vb-wrap--center">
+        <h1 className="vb-title">Books List</h1>
         <div className="vb-loading">Loading…</div>
+        <ConfirmDialog />
       </div>
     );
   }
 
   return (
     <div className="vb-wrap">
-      <h1 className="vb-title">Books</h1>
+      <h1 className="vb-title">Books List</h1>
 
       {err && <div className="vb-error">{err}</div>}
 
-      <div className="vb-table-wrap">
-        <table className="vb-table">
-          <thead>
-            <tr>
-              <th>Cover Image</th>
-              <th>Title</th>
-              <th>Author</th>
-              <th>Publication Date</th>
-              <th>Genre</th>
-              <th>Action</th>
-            </tr>
-          </thead>
+      {books.length === 0 ? (
+        <div className="vb-empty">Oops! No records found</div>
+      ) : (
+        <section className="vb-grid">
+          {books.map((b) => (
+            <article key={b.id} className="vb-card" aria-label={b.title}>
 
-          <tbody>
-            {books.length === 0 ? (
-              <tr>
-                <td colSpan={6} className="vb-empty">Oops! No records found</td>
-              </tr>
-            ) : (
-              books.map((b) => (
-                <tr key={b.id}>
-                  <td className="vb-cover-cell">
-                    {b.coverUrl ? (
-                      <img
-                        src={b.coverUrl}
-                        alt={`${b.title} cover`}
-                        className="vb-cover"
-                        loading="lazy"
-                      />
-                    ) : (
-                      <div className="vb-cover vb-cover--placeholder">No image</div>
-                    )}
-                  </td>
-                  <td>{b.title}</td>
-                  <td>{b.author}</td>
-                  <td>{b.publicationDate}</td>
-                  <td>{b.genre}</td>
-                  <td className="vb-actions">
-                    <button className="vb-btn vb-btn--edit" onClick={() => onEdit(b.id)}>
-                      Edit
-                    </button>
-                    <button className="vb-btn vb-btn--delete" onClick={() => onAskDelete(b)}>
-                      Delete
-                    </button>
-                  </td>
-                </tr>
-              ))
-            )}
-          </tbody>
-        </table>
-      </div>
+              <div className="vb-card-media">
+                {b.coverUrl ? (
+                  <img
+                    src={b.coverUrl}
+                    alt={`${b.title} cover`}
+                    className="vb-card-img"
+                    loading="lazy"
+                  />
+                ) : (
+                  <div className="vb-card-img vb-card-img--placeholder">No image</div>
+                )}
+              </div>
+              <div className="vb-actions">
+                <button
+                  className="vb-btn vb-btn--edit"
+                  onClick={() => onEdit(b.id)}
+                >
+                  Edit
+                </button>
+                <button
+                  className="vb-btn vb-btn--delete"
+                  onClick={() => onAskDelete(b)}
+                >
+                  Delete
+                </button>
+              </div>
 
-      {/* Modal de confirmación */}
-      {pendingDelete && (
-        <div className="vb-modal-backdrop" role="dialog" aria-modal="true">
-          <div className="vb-modal">
-            <p className="vb-modal-title">Are you sure you want to delete this book?</p>
-            <div className="vb-modal-actions">
-              <button className="vb-btn vb-btn--delete" onClick={handleConfirmDelete}>
-                Yes, Delete
-              </button>
-              <button className="vb-btn vb-btn--ghost" onClick={closeDeletePopup}>
-                Cancel
-              </button>
-            </div>
-          </div>
-        </div>
+              <div className="vb-card-body">
+                <header className="vb-card-header">
+                  <h2 className="vb-card-title">{b.title}</h2>
+                  <div className="vb-card-meta">
+                    <span className="vb-meta-item"><strong>Author:</strong> {b.author}</span>
+                    <span className="vb-meta-item"><strong>Genre:</strong> {b.genre}</span>
+                    <span className="vb-meta-item"><strong>Published:</strong> {b.publicationDate}</span>
+                  </div>
+                </header>
+
+                <p className="vb-card-desc">{b.description}</p>
+
+                <div className="vb-card-footer">
+                  <div className="vb-card-loc">
+                    <strong>Available in:</strong> {b.availableLibraries}
+                  </div>
+                </div>
+              </div>
+            </article>
+          ))}
+        </section>
       )}
+      <ConfirmDialog />
     </div>
   );
 }
