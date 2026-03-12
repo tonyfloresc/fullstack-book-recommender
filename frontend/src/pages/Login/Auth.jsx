@@ -1,6 +1,9 @@
-import React, { useState } from 'react'
-import { useForm } from 'react-hook-form';
-import ErrorMessage from '../../utils/ErrorMessage';
+import { useState } from "react";
+import { useForm } from "react-hook-form";
+import ErrorMessage from "../../utils/ErrorMessage";
+import { toast } from "react-toastify";
+import { createAccount, loginUser } from "../../conecctions/auth/apiAuth";
+import { useNavigate } from "react-router";
 
 export default function Auth() {
   const [isSignup, setIsSignup] = useState(false);
@@ -12,26 +15,51 @@ export default function Auth() {
     formState: { errors },
   } = useForm();
 
+  const navigate = useNavigate();
+
   const onSubmit = async (data) => {
+    console.log(data);
 
-    console.log(data)
-    // if (isSignup) {
-    //   const sendData = {
-    //     email: data.email,
-    //     username: data.name,
-    //     lastName: data.last_name,
-    //     password: data.password,
-    //   };
+    if (isSignup) {
+      const sendData = {
+        email: data.email,
+        username: data.name,
+        lastName: data.last_name,
+        password: data.password,
+        roles: "USER",
+      };
 
-    //   const response = await createAccount(sendData);
+      try {
+        const response = await createAccount(sendData);
 
-    //   if (response.status === 200 || response.status === 201) {
-    //     // toast.success(
-    //     //   "Account created successfully" 
-    //     // );
-    //   }
+        const { data } = response;
 
-    // }
+        if (response.status === 200 || response.status === 201) {
+          toast.success("Account created successfully");
+          localStorage.setItem("AUTH_TOKEN", data.token);
+          navigate("/home", { replace: true });
+        }
+      } catch (error) {
+        console.log(error);
+        toast.error(error.response?.data?.message || "Error creating account");
+      }
+    } else {
+      const loginData = {
+        email: data.email,
+        password: data.password,
+      };
+
+      try {
+        const response = await loginUser(loginData);
+        if (response.status === 200 || response.status === 201) {
+          toast.success("Welcome to the library !");
+          localStorage.setItem("AUTH_TOKEN", response.data.token);
+          navigate("/home", { replace: true });
+        }
+      } catch (error) {
+        console.log(error);
+      }
+    }
   };
 
   return (

@@ -1,17 +1,17 @@
 import { useEffect, useState } from "react";
 import { useForm } from "react-hook-form";
-import {  useNavigate, useParams } from "react-router";
+import { useNavigate, useParams } from "react-router";
 
-// import {
-//   Description,
-//   Dialog,
-//   DialogPanel,
-//   DialogTitle,
-// } from "@headlessui/react";
+import {
+  Description,
+  Dialog,
+  DialogPanel,
+  DialogTitle,
+} from "@headlessui/react";
 
 export default function LibraryForm() {
   const [isEdit, setIsEdit] = useState(false);
-//   let [isOpen, setIsOpen] = useState(false);
+  let [isOpen, setIsOpen] = useState(false);
 
   const navigate = useNavigate();
 
@@ -31,14 +31,12 @@ export default function LibraryForm() {
   }, []);
 
   const onSubmit = async (data) => {
+    // Connection
 
-    // Connection 
-    
-    console.log(data)
+    console.log(data);
 
     // setIsOpen(true);
   };
-
 
   return (
     <div className="min-h-screen">
@@ -142,7 +140,7 @@ export default function LibraryForm() {
           </div>
         </div>
       </form>
-{/* 
+
       <Dialog
         open={isOpen}
         onClose={() => setIsOpen(false)}
@@ -153,8 +151,8 @@ export default function LibraryForm() {
             <DialogPanel className="max-w-lg space-y-4 border-2 border-gray-100 shadow-2xl bg-white py-7 px-12 rounded-2xl">
               <DialogTitle className="">
                 {isEdit
-                  ? "Book added successfully!"
-                  : "Book updated successfully!"}
+                  ? "Library Added successfully!"
+                  : "Library updated successfully!"}
               </DialogTitle>
 
               <div className="flex justify-center">
@@ -168,8 +166,7 @@ export default function LibraryForm() {
             </DialogPanel>
           </div>
         </div>
-      </Dialog> */}
+      </Dialog>
     </div>
   );
 }
-
