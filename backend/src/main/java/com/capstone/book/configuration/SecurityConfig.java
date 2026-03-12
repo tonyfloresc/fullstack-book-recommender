@@ -41,7 +41,7 @@ public class SecurityConfig {
         http.cors(cors -> {});
         http.sessionManagement(sm -> sm.sessionCreationPolicy(SessionCreationPolicy.STATELESS));
         http.authorizeHttpRequests(auth -> auth
-                .requestMatchers("/api/auth/**", "/api/books/**","/uploads/**").permitAll()
+                .requestMatchers("/api/auth/**", "/api/books/**","/uploads/**","/api/libraries/**").permitAll()
                 .anyRequest().authenticated()
         );
         http.authenticationProvider(daoAuthenticationProvider());
