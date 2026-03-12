@@ -31,22 +31,15 @@ export default function BookForm() {
     verify();
   }, []);
 
-  const onSubmit = async (data) => {
-    const { title, author, date, genre, description } = data;
-
-    const formData = new FormData();
-    formData.append("image", data.image[0]);
-    formData.append("title", title);
-    formData.append("author", author);
-    formData.append("date", date);
-    formData.append("description", description);
-    formData.append("genre", genre);
-
-    const reponse = await createBook();
-    console.log(reponse);
-
+const onSubmit = async (data) => {
+  try {
+    const res = await createBook(data);
+    console.log(res)
     setIsOpen(true);
-  };
+  } catch (err) {
+    console.error("Error creating book:", err);
+  }
+};
 
   const hoy = new Date();
   const fechaMaxima = new Date(hoy.getTime() - hoy.getTimezoneOffset() * 60000)
