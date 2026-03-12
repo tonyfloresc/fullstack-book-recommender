@@ -41,7 +41,7 @@ public class AuthController {
         }
         User user = userService.register(request);
         String token = jwtUtil.generateToken(user.getEmail());
-        return ResponseEntity.ok(new AuthResponse(token));
+        return ResponseEntity.ok(new AuthResponse(token,user.getRoles()));
     }
 
     @PostMapping("/login")
@@ -50,6 +50,6 @@ public class AuthController {
                 new UsernamePasswordAuthenticationToken(request.getEmail(), request.getPassword())
         );
         String token = jwtUtil.generateToken(authentication.getName());
-        return ResponseEntity.ok(new AuthResponse(token));
+        return ResponseEntity.ok(new AuthResponse(token,userService.findByEmail(request.getEmail()).getRoles()));
     }
 }
