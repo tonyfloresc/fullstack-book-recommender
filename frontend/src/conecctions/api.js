@@ -21,3 +21,10 @@ export const getAllBooks = async () => {
   const response = await axios.get(url);
   return response.data;
 };
+
+export const deleteBook = async (id) => {
+  const url = `${import.meta.env.VITE_API_URL}/books/${id}`;
+  const response = await axios.delete(url);
+  return response.data;
+};
+

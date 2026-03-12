@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { ConfirmDialog, confirmDialog } from 'primereact/confirmdialog';
 import './ViewBook.css';
+import {getAllBooks, deleteBook} from '../conecctions/api.js'
 
 export default function ViewBook() {
   const navigate = useNavigate();
@@ -10,91 +11,47 @@ export default function ViewBook() {
   const [loading, setLoading] = useState(true);
   const [err, setErr] = useState('');
 
-  useEffect(() => {
-    let isMounted = true;
+ useEffect(() => {
+  console.log('VITE_API_URL =', import.meta.env.VITE_API_URL);
 
-    async function load() {
-      try {
-        setLoading(true);
-        setErr('');
+  let isMounted = true;
 
-        // quitalo cuando conectes API
-        await new Promise(r => setTimeout(r, 400));
-        const mock = [
-          {
-            id: 1,
-            title: 'Atomic Habits',
-            author: 'James Clear',
-            publicationDate: '2024-10-01',
-            genre: 'Self-Help',
-            description:
-              'In Atomic Habits, James Clear gives readers advice on breaking any habit which negatively affects them—such as procrastinating or succumbing to an addiction—as well as replacing it with a positive habit, such as working efficiently or abstaining from an addiction.',
-            availableLibraries: 'Vasconselos',
-            coverUrl: '/atomic_habits_cover.jpeg',
-          },
-          {id: 2,
-            title: 'Atomic book2',
-            author: 'James',
-            publicationDate: '2024-02-01',
-            genre: 'Fiction',
-            description:
-              'In Atomic Habits, James Clear gives readers advice on breaking any habit which negatively affects them—such as procrastinating or succumbing to an addiction—as well as replacing it with a positive habit, such as working efficiently or abstaining from an addiction.',
-            availableLibraries: 'Vasconselos',
-            coverUrl: '/pinoccio.jpg',},
-            {id: 3,
-            title: 'Odisea',
-            author: 'Homero',
-            publicationDate: '2024-02-01',
-            genre: 'Greeks',
-            description:
-              'In Atomic Habits, James Clear gives readers advice on breaking any habit which negatively affects them—such as procrastinating or succumbing to an addiction—as well as replacing it with a positive habit, such as working efficiently or abstaining from an addiction.',
-            availableLibraries: 'Vasconselos',
-            coverUrl: '/Odisea.jpg',},
-            {id: 4,
-            title: 'Anne of Green gables',
-            author: 'James',
-            publicationDate: '2024-02-01',
-            genre: 'Fiction',
-            description:
-              'In Atomic Habits, James Clear gives readers advice on breaking any habit which negatively affects them—such as procrastinating or succumbing to an addiction—as well as replacing it with a positive habit, such as working efficiently or abstaining from an addiction.',
-            availableLibraries: 'Vasconselos',
-            coverUrl: '/anne.jpg',},
-            {id: 5,
-            title: 'El amor en tiempos de colera',
-            author: 'James',
-            publicationDate: '2024-02-01',
-            genre: 'Fiction',
-            description:
-              'In Atomic Habits, James Clear gives readers advice on breaking any habit which negatively affects them—such as procrastinating or succumbing to an addiction—as well as replacing it with a positive habit, such as working efficiently or abstaining from an addiction.',
-            availableLibraries: 'Vasconselos',
-            coverUrl: '/amor.jpg',},
-            {id: 6,
-            title: 'Yo el gato',
-            author: 'James',
-            publicationDate: '2024-02-01',
-            genre: 'Fiction',
-            description:
-              'In Atomic Habits, James Clear gives readers advice on breaking any habit which negatively affects them—such as procrastinating or succumbing to an addiction—as well as replacing it with a positive habit, such as working efficiently or abstaining from an addiction.',
-            availableLibraries: 'Vasconselos',
-            coverUrl: '/yoelgato.jpg',}
-        ];
-        if (isMounted) setBooks(mock);
+  async function load() {
+    try {
+      setLoading(true);
+      setErr('');
 
-        // MODO API:
-        // const res = await fetch('http://localhost:3000/api/books');
-        // if (!res.ok) throw new Error('Failed to fetch');
-        // const data = await res.json();
-        // if (isMounted) setBooks(data);
-      } catch {
-        if (isMounted) setErr('Could not load books. Please try again later.');
-      } finally {
-        if (isMounted) setLoading(false);
-      }
+      // API
+      const data = await getAllBooks();
+
+      // Normalization for id
+      const normalized = (Array.isArray(data) ? data : []).map((r, idx) => ({
+        id: r.id ?? r.bookId ?? r.libraryId ?? `tmp-${idx}`, // book.id always exists on front 
+        title: r.title,
+        author: r.author,
+        publicationDate: r.publicationDate ?? r.publication_date ?? '',
+        genre: r.genre,
+        description: r.description ?? '',
+        availableLibraries: r.availableLibraries ?? r.available_libraries ?? '',
+        coverImage: r.coverImage ?? r.cover_url ?? r.cover ?? null,
+      }));
+
+      
+      if (isMounted) setBooks(normalized);
+
+    } catch (e) {
+      console.error(e);
+      if (isMounted) setErr('Could not load books. Please try again later.');
+    } finally {
+      if (isMounted) setLoading(false);
     }
+  }
 
-    load();
-    return () => { isMounted = false; };
-  }, []);
+  load();
+  return () => { isMounted = false; };
+}, []);
+
+  
 
   // ------- Actions -------
   function onEdit(id) {
@@ -110,19 +67,20 @@ export default function ViewBook() {
       acceptLabel: 'Yes, Delete',
       rejectLabel: 'Cancel',
       acceptClassName: 'p-button-danger',
-      accept: async () => {
-        try {
-          // API real:
-          // const res = await fetch(`http://localhost:3000/api/books/${book.id}`, { method: 'DELETE' });
-          // if (!res.ok) throw new Error('Failed to delete');
+      
+ accept: async () => {
+      try {
+        
+        await deleteBook(book.id); 
+        setBooks(prev => prev.filter(b => b.id !== book.id));
+      } catch (e) {
+        console.error(e);
+        alert('Error deleting the book. Please try again.');
+      }
+    },
 
-          setBooks(prev => prev.filter(b => b.id !== book.id));
-        } catch {
-          alert('Error deleting the book. Please try again.');
-        }
-      },
-      reject: () => {}
-    });
+    reject: () => {}
+  });
   }
 
   if (loading) {
@@ -149,9 +107,9 @@ export default function ViewBook() {
             <article key={b.id} className="vb-card" aria-label={b.title}>
 
               <div className="vb-card-media">
-                {b.coverUrl ? (
+                {b.coverImage ? (
                   <img
-                    src={b.coverUrl}
+                    src={"http://localhost:8080"+b.coverImage}
                     alt={`${b.title} cover`}
                     className="vb-card-img"
                     loading="lazy"
