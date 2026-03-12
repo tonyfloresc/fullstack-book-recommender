@@ -71,11 +71,4 @@ public class Library {
         this.books.remove(book);
         book.getLibraries().remove(this);
     }
-
-
-    
-
-
-
-
 }

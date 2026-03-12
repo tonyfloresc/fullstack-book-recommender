@@ -142,5 +142,23 @@ public class BookController {
     ) {
         return ResponseEntity.ok(service.search(q, page, size));
     }
+
+    @PostMapping("/likes/{bookId}/{userId}")
+    //@PreAuthorize("hasRole('ADMIN')")
+    public ResponseEntity<?> addLike(
+        @PathVariable("bookId") Integer bookId, 
+        @PathVariable("userId") Long userId
+    ){
+        return ResponseEntity.status(200).body(service.addLikes(bookId, userId));
+    }
+
+    @DeleteMapping("/likes/{bookId}/{userId}")
+    //@PreAuthorize("hasRole('ADMIN')")
+    public ResponseEntity<?> removeLike(
+        @PathVariable("bookId") Integer bookId, 
+        @PathVariable("userId") Long userId
+    ){
+        return ResponseEntity.status(200).body(service.removeLikes(bookId, userId));
+    }
     
 }

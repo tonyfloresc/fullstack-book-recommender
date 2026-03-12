@@ -49,6 +49,17 @@ public class Book {
     )
     private Set<Library> libraries = new HashSet<>();
 
+    //--------owner side again to likes---------
+    @JsonManagedReference("book-likes")
+    @ManyToMany
+    @JoinTable(
+        name = "user_book",
+        joinColumns = @JoinColumn(name = "book_id"), //PK from book
+        inverseJoinColumns = @JoinColumn(name = "user_id"), //Pk from user
+        uniqueConstraints = @UniqueConstraint(columnNames = {"book_id", "user_id"})
+    )
+    private Set<User> likes = new HashSet<>();
+
     public Book() {
     }
 
@@ -136,6 +147,14 @@ public class Book {
         this.libraries = libraries;
     }
 
+    public Set<User> getLikes() {
+        return likes;
+    }
+
+    public void setLikes(Set<User> likes) {
+        this.likes = likes;
+    }
+
     //Functionalities, sync both sides
 
     
@@ -148,4 +167,18 @@ public class Book {
         this.libraries.remove(library);
         library.getBooks().remove(this);
     }
+
+    //Functionalities Likes
+
+    public void addLikes(User user){
+        this.likes.add(user);
+        user.getLikeds().add(this);
+    }
+
+    public void removeLikes(User user){
+        this.likes.remove(user);
+        user.getLikeds().remove(this);
+    }
 }
+
+    
