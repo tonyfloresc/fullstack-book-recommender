@@ -1,8 +1,10 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useState, useMemo } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { ConfirmDialog, confirmDialog } from 'primereact/confirmdialog';
 import './ViewBook.css';
-import {getAllBooks, deleteBook} from '../conecctions/api.js'
+import { getAllBooks, deleteBook } from '../conecctions/api.js';
+import SearchBar from './SearchBarViewBook.jsx';
+import Pagination from './PaginationViewBook.jsx'; 
 
 export default function ViewBook() {
   const navigate = useNavigate();
@@ -10,48 +12,88 @@ export default function ViewBook() {
   const [books, setBooks] = useState([]);
   const [loading, setLoading] = useState(true);
   const [err, setErr] = useState('');
+  const [query, setQuery] = useState('');          // search (title/author)
 
- useEffect(() => {
-  console.log('VITE_API_URL =', import.meta.env.VITE_API_URL);
+  // Pagination 
+  const [page, setPage] = useState(1);
+  const perPage = 6; 
 
-  let isMounted = true;
+  // Normalize text for search
+  const norm = (s) =>
+    (s ?? '')
+      .toString()
+      .normalize('NFD')
+      .replace(/\p{Diacritic}/gu, '')
+      .toLowerCase()
+      .trim();
 
-  async function load() {
-    try {
-      setLoading(true);
-      setErr('');
+  // filter by title and author 
+  const filteredBooks = useMemo(() => {
+    const q = norm(query);
+    if (!q) return books;
+    return books.filter((b) => norm(b.title).includes(q) || norm(b.author).includes(q));
+  }, [books, query]);
 
-      // API
-      const data = await getAllBooks();
+  // // If there is a search, paginate the filter
+  const list = query ? filteredBooks : books;
+  const totalItems = list.length;
+  const totalPages = Math.max(1, Math.ceil(totalItems / perPage));
 
-      // Normalization for id
-      const normalized = (Array.isArray(data) ? data : []).map((r, idx) => ({
-        id: r.id ?? r.bookId ?? r.libraryId ?? `tmp-${idx}`, // book.id always exists on front 
-        title: r.title,
-        author: r.author,
-        publicationDate: r.publicationDate ?? r.publication_date ?? '',
-        genre: r.genre,
-        description: r.description ?? '',
-        availableLibraries: r.availableLibraries ?? r.available_libraries ?? '',
-        coverImage: r.coverImage ?? r.cover_url ?? r.cover ?? null,
-      }));
+  // Slice of items visible on the current page
+  const pageStart = (page - 1) * perPage;
+  const pageEnd = pageStart + perPage;
+  const pageItems = useMemo(() => list.slice(pageStart, pageEnd), [list, pageStart, pageEnd]);
 
-      
-      if (isMounted) setBooks(normalized);
+  // Adjust page
+  useEffect(() => {
+    if (page > totalPages) setPage(totalPages);
+  }, [totalPages, page]);
 
-    } catch (e) {
-      console.error(e);
-      if (isMounted) setErr('Could not load books. Please try again later.');
-    } finally {
-      if (isMounted) setLoading(false);
+  // if search changes, goes back to page 1
+  useEffect(() => {
+    setPage(1);
+  }, [query]);
+
+
+  useEffect(() => {
+    console.log('VITE_API_URL =', import.meta.env.VITE_API_URL);
+
+    let isMounted = true;
+
+    async function load() {
+      try {
+        setLoading(true);
+        setErr('');
+
+        // API
+        const data = await getAllBooks();
+
+        // Normalization for id
+        const normalized = (Array.isArray(data) ? data : []).map((r, idx) => ({
+          id: r.id ?? r.bookId ?? r.libraryId ?? `tmp-${idx}`, // book.id always exists on front
+          title: r.title,
+          author: r.author,
+          publicationDate: r.publicationDate ?? r.publication_date ?? '',
+          genre: r.genre,
+          description: r.description ?? '',
+          availableLibraries: r.availableLibraries ?? r.available_libraries ?? '',
+          coverImage: r.coverImage ?? r.cover_url ?? r.cover ?? null,
+        }));
+
+        if (isMounted) setBooks(normalized);
+      } catch (e) {
+        console.error(e);
+        if (isMounted) setErr('Could not load books. Please try again later.');
+      } finally {
+        if (isMounted) setLoading(false);
+      }
     }
-  }
 
-  load();
-  return () => { isMounted = false; };
-}, []);
-
-  
+    load();
+    return () => {
+      isMounted = false;
+    };
+  }, []);
 
   // ------- Actions -------
   function onEdit(id) {
@@ -67,20 +109,19 @@ export default function ViewBook() {
       acceptLabel: 'Yes, Delete',
       rejectLabel: 'Cancel',
       acceptClassName: 'p-button-danger',
-      
- accept: async () => {
-      try {
-        
-        await deleteBook(book.id); 
-        setBooks(prev => prev.filter(b => b.id !== book.id));
-      } catch (e) {
-        console.error(e);
-        alert('Error deleting the book. Please try again.');
-      }
-    },
 
-    reject: () => {}
-  });
+      accept: async () => {
+        try {
+          await deleteBook(book.id);
+          setBooks((prev) => prev.filter((b) => b.id !== book.id));
+        } catch (e) {
+          console.error(e);
+          alert('Error deleting the book. Please try again.');
+        }
+      },
+
+      reject: () => {},
+    });
   }
 
   if (loading) {
@@ -97,19 +138,31 @@ export default function ViewBook() {
     <div className="vb-wrap">
       <h1 className="vb-title">Books List</h1>
 
+      
+      <SearchBar
+        value={query}
+        onChange={setQuery}
+        placeholder="Search by title or author…"
+        debounce={200}
+      />
+
       {err && <div className="vb-error">{err}</div>}
 
-      {books.length === 0 ? (
-        <div className="vb-empty">Oops! No records found</div>
+     
+      {totalItems === 0 ? (
+        query ? (
+          <div className="vb-empty">No matches for “{query}”.</div>
+        ) : (
+          <div className="vb-empty">Oops! No records found</div>
+        )
       ) : (
         <section className="vb-grid">
-          {books.map((b) => (
+          {pageItems.map((b) => (
             <article key={b.id} className="vb-card" aria-label={b.title}>
-
               <div className="vb-card-media">
                 {b.coverImage ? (
                   <img
-                    src={"http://localhost:8080"+b.coverImage}
+                    src={'http://localhost:8080' + b.coverImage}
                     alt={`${b.title} cover`}
                     className="vb-card-img"
                     loading="lazy"
@@ -118,17 +171,12 @@ export default function ViewBook() {
                   <div className="vb-card-img vb-card-img--placeholder">No image</div>
                 )}
               </div>
+
               <div className="vb-actions">
-                <button
-                  className="vb-btn vb-btn--edit"
-                  onClick={() => onEdit(b.id)}
-                >
+                <button className="vb-btn vb-btn--edit" onClick={() => onEdit(b.id)}>
                   Edit
                 </button>
-                <button
-                  className="vb-btn vb-btn--delete"
-                  onClick={() => onAskDelete(b)}
-                >
+                <button className="vb-btn vb-btn--delete" onClick={() => onAskDelete(b)}>
                   Delete
                 </button>
               </div>
@@ -137,9 +185,15 @@ export default function ViewBook() {
                 <header className="vb-card-header">
                   <h2 className="vb-card-title">{b.title}</h2>
                   <div className="vb-card-meta">
-                    <span className="vb-meta-item"><strong>Author:</strong> {b.author}</span>
-                    <span className="vb-meta-item"><strong>Genre:</strong> {b.genre}</span>
-                    <span className="vb-meta-item"><strong>Published:</strong> {b.publicationDate}</span>
+                    <span className="vb-meta-item">
+                      <strong>Author:</strong> {b.author}
+                    </span>
+                    <span className="vb-meta-item">
+                      <strong>Genre:</strong> {b.genre}
+                    </span>
+                    <span className="vb-meta-item">
+                      <strong>Published:</strong> {b.publicationDate}
+                    </span>
                   </div>
                 </header>
 
@@ -155,6 +209,20 @@ export default function ViewBook() {
           ))}
         </section>
       )}
+
+      {/* Paginador abajo */}
+      {totalItems > perPage && (
+        <Pagination
+          page={page}
+          perPage={perPage}
+          totalItems={totalItems}
+          onChange={setPage}
+          primary1="#4F46E5"
+          primary2="#7C3AED"
+          maxButtons={9}
+        />
+      )}
+
       <ConfirmDialog />
     </div>
   );
