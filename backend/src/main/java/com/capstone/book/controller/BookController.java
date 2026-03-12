@@ -26,11 +26,12 @@ public class BookController {
 
 
     @PostMapping(consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
-    @PreAuthorize("hasRole('ADMIN')")
+    //@PreAuthorize("hasRole('ADMIN')")
     public ResponseEntity<?> addBook(
             @RequestParam("coverImage") MultipartFile image,
             @RequestParam("title") String title,
             @RequestParam("author") String author,
+            @RequestParam("description") String description,
             @RequestParam("publishedDate") String publishedDate,
             @RequestParam("genre") String genre
     ) throws BookException {
@@ -38,6 +39,7 @@ public class BookController {
         Book book = new Book();
         book.setTitle(title);
         book.setAuthor(author);
+        book.setDescription(description);
         book.setPublishedDate(publishedDate);
         book.setGenre(genre);
 

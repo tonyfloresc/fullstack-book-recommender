@@ -6,6 +6,7 @@ import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.authentication.BadCredentialsException;
 import org.springframework.security.authorization.AuthorizationDeniedException;
+import org.springframework.web.HttpMediaTypeNotSupportedException;
 import org.springframework.web.bind.annotation.ControllerAdvice;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 
@@ -13,8 +14,7 @@ import java.time.Instant;
 import java.util.Map;
 
 
-@Hidden
-@ControllerAdvice(basePackages = "com.capstone.book.controller")
+@ControllerAdvice
 public class GlobalExceptionHandler {
 
     @ExceptionHandler(BookException.class)
@@ -52,5 +52,14 @@ public class GlobalExceptionHandler {
                 "message", ex.getMessage()
         ));
     }
+
+    @ExceptionHandler(HttpMediaTypeNotSupportedException.class)
+    public ResponseEntity<Object> BadCredentialsException(HttpMediaTypeNotSupportedException ex) {
+        return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(Map.of(
+                "timestamp", Instant.now().toString(),
+                "message", ex.getMessage()+" make sure your content type"
+        ));
+    }
+
 
 }
