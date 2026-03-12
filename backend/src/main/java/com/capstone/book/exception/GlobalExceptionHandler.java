@@ -48,8 +48,7 @@ public class GlobalExceptionHandler {
     @ExceptionHandler(BadCredentialsException.class)
     public ResponseEntity<Object> BadCredentialsException(BadCredentialsException ex) {
         return ResponseEntity.status(HttpStatus.UNAUTHORIZED).body(Map.of(
-                "timestamp", Instant.now().toString(),
-                "message", ex.getMessage()
+                "message", ex.getMessage()+" please check your email and password"
         ));
     }
 
