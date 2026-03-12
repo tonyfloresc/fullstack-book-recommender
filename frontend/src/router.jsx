@@ -11,9 +11,15 @@ import BookForm from "./BookRecommenderComponents/BookForm";
 import ViewBook from "./BookRecommenderComponents/ViewBook";
 
 import LibraryForm from "./BookRecommenderComponents/LibraryForm";
+import Auth from "./pages/Login/Auth";
 
 const router = createBrowserRouter([
 
+
+  {
+    path:'/login',
+    element: <Auth/>
+  },
   {
 
     path: "/",
@@ -23,6 +29,7 @@ const router = createBrowserRouter([
     children: [
 
       { index: true, element: <Navigate to="/home" replace /> },
+      
 
       { path: "home", element: <HomePage /> },
 
@@ -31,6 +38,7 @@ const router = createBrowserRouter([
       { path: "editbook/:id", element: <BookForm /> },
 
       { path: "viewbook", element: <ViewBook /> },
+
 
       {
 
