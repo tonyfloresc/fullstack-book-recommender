@@ -4,8 +4,10 @@ package com.capstone.book.service;
 import com.capstone.book.exception.BookException;
 import com.capstone.book.model.Book;
 import com.capstone.book.model.Library;
+import com.capstone.book.model.User;
 import com.capstone.book.repository.BookRepository;
 import com.capstone.book.repository.LibraryRepository;
+import com.capstone.book.repository.UserRepository;
 
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.data.domain.*;
@@ -31,6 +33,9 @@ public class BookService {
 
     @Autowired
     private LibraryRepository libraryRepo;
+
+    @Autowired
+    private UserRepository userRepo;
 
     @Value("${app.upload-dir}")
     private String uploadDir;
@@ -216,6 +221,37 @@ public class BookService {
             throw new BookException("Error saving image: " + e.getMessage());
         }
     }
+
+    
+    @Transactional
+    public Book addLikes(Integer bookId, Long userId){
+        Book book = bookRepository.findById(bookId)
+            .orElseThrow(() -> new RuntimeException("Book not found " + bookId));
+
+        User user = userRepo.findById(userId)
+            .orElseThrow(() -> new RuntimeException("Library not found: " + userId));
+
+        book.addLikes(user);
+
+        return bookRepository.save(book);
+    }
+
+    @Transactional
+    public Book removeLikes(Integer bookId, Long userId){
+        Book book = bookRepository.findById(bookId)
+            .orElseThrow(() -> new RuntimeException("Book not found " + bookId));
+
+        User user = userRepo.findById(userId)
+            .orElseThrow(() -> new RuntimeException("Library not found: " + userId));
+
+        if (book.getLikes().contains(user)) {
+            book.removeLikes(user);
+            return bookRepository.save(book);
+        }
+        
+        return book;
+    }
+
 
     // Helper — Delete file
     private void deleteStoredImage(String webPath) {

@@ -1,5 +1,10 @@
 package com.capstone.book.model;
 
+import java.util.HashSet;
+import java.util.Set;
+
+import com.fasterxml.jackson.annotation.JsonBackReference;
+
 import jakarta.persistence.*;
 
 @Entity
@@ -19,6 +24,10 @@ public class User {
 
     @Column(nullable = false, length = 255)
     private String roles;
+
+    @JsonBackReference("book-likes")
+    @ManyToMany(mappedBy = "likes")
+    private Set<Book> likeds = new HashSet<>();
 
     public User() {
     }
@@ -87,4 +96,25 @@ public class User {
     public void setRoles(String roles) {
         this.roles = roles;
     }
+
+    public Set<Book> getLikeds() {
+        return likeds;
+    }
+
+    public void setLikeds(Set<Book> likes) {
+        this.likeds = likes;
+    }
+
+//----------------Helper functions-------------
+
+    public void addLikeds(Book book){
+        this.likeds.add(book);
+        book.getLikes().add(this);
+    }
+
+    public void removeLikeds(Book book){
+        this.likeds.remove(book);
+        book.getLikes().remove(this);
+    }
+    
 }
