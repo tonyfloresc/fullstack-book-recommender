@@ -1,5 +1,8 @@
 package com.capstone.book.model;
 
+import java.util.HashSet;
+import java.util.Set;
+
 import jakarta.persistence.*;
 import jakarta.validation.constraints.NotBlank;
 
@@ -28,6 +31,17 @@ public class Book {
 
     @Column(name = "image", nullable = false)
     private String coverImage;
+
+
+    //------owner side-------
+    @ManyToMany
+    @JoinTable(
+        name = "library_book",
+        joinColumns = @JoinColumn(name = "book_id"), //PK from book
+        inverseJoinColumns = @JoinColumn(name = "library_id"), //PK from library
+        uniqueConstraints = @UniqueConstraint(columnNames = {"book_id", "library_id"})
+    )
+    private Set<Library> libraries = new HashSet<>();
 
     public Integer getBookId() {
         return bookId;
@@ -85,4 +99,24 @@ public class Book {
         this.addedDate = addedDate;
     }
 
+    public Set<Library> getLibraries() {
+        return libraries;
+    }
+
+    public void setLibraries(Set<Library> libraries) {
+        this.libraries = libraries;
+    }
+
+    //Functionalities, sync both sides
+
+    
+    public void addLibrary(Library library) {
+        this.libraries.add(library);
+        library.getBooks().add(this);
+    }
+
+    public void removeLibrary(Library library) {
+        this.libraries.remove(library);
+        library.getBooks().remove(this);
+    }
 }
