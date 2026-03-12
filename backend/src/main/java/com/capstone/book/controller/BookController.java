@@ -26,7 +26,7 @@ public class BookController {
 
 
     @PostMapping(consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
-    @PreAuthorize("hasRole('ADMIN')")
+    //@PreAuthorize("hasRole('ADMIN')")
     public ResponseEntity<?> addBook(
             @RequestParam("coverImage") MultipartFile image,
             @RequestParam("title") String title,
