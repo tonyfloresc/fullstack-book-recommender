@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { useForm } from "react-hook-form";
-import {  useNavigate, useParams } from "react-router";
+import { useNavigate, useParams } from "react-router";
 
 import {
   Description,
@@ -8,7 +8,7 @@ import {
   DialogPanel,
   DialogTitle,
 } from "@headlessui/react";
-// import { createBook } from "../conecctions/api";
+import { createBook } from "../conecctions/api";
 
 export default function BookForm() {
   const [isEdit, setIsEdit] = useState(false);
@@ -32,18 +32,18 @@ export default function BookForm() {
   }, []);
 
   const onSubmit = async (data) => {
-    const { title, author, date, genre } = data;
+    const { title, author, date, genre, description } = data;
 
     const formData = new FormData();
     formData.append("image", data.image[0]);
     formData.append("title", title);
     formData.append("author", author);
     formData.append("date", date);
+    formData.append("description", description);
     formData.append("genre", genre);
 
-    console.log(formData);
-
-    // await createBook()
+    const reponse = await createBook();
+    console.log(reponse);
 
     setIsOpen(true);
   };
@@ -143,6 +143,29 @@ export default function BookForm() {
               {errors.genre && (
                 <p className=" border-l-2 border-l-red-400 pl-2 text-red-400">
                   Genre is required
+                </p>
+              )}
+            </div>
+
+            <div className=" flex flex-col gap-y-5 mb-5">
+              <label htmlFor="description">
+                Description<span className=" text-red-600">*</span>
+              </label>
+
+              <textarea
+                className={`border border-gray-300 py-1.5 rounded-md pl-2 ${errors.description && "border-red-500 placeholder:text-red-400 focus:outline-none"}`}
+                placeholder="Description"
+                name="description"
+                type="text-area"
+                id="description"
+                {...register("description", { required: true })}
+              >
+
+              </textarea>
+              
+              {errors.description && (
+                <p className=" border-l-2 border-l-red-400 pl-2 text-red-400">
+                  Description is required
                 </p>
               )}
             </div>

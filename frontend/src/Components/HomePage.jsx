@@ -29,8 +29,6 @@ export default function HomePage() {
     getBooks();
   }, []);
 
-  console.log(books);
-
   useEffect(() => {
     const handleEscape = (event) => {
       if (event.key === "Escape") {
