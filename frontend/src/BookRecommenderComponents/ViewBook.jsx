@@ -51,32 +51,32 @@ export default function ViewBook() {
             availableLibraries: 'Vasconselos',
             coverUrl: '/Odisea.jpg',},
             {id: 4,
-            title: 'Atomic book2',
+            title: 'Anne of Green gables',
             author: 'James',
             publicationDate: '2024-02-01',
             genre: 'Fiction',
             description:
               'In Atomic Habits, James Clear gives readers advice on breaking any habit which negatively affects them—such as procrastinating or succumbing to an addiction—as well as replacing it with a positive habit, such as working efficiently or abstaining from an addiction.',
             availableLibraries: 'Vasconselos',
-            coverUrl: '/atomic_habits_cover.jpeg',},
+            coverUrl: '/anne.jpg',},
             {id: 5,
-            title: 'Atomic book2',
+            title: 'El amor en tiempos de colera',
             author: 'James',
             publicationDate: '2024-02-01',
             genre: 'Fiction',
             description:
               'In Atomic Habits, James Clear gives readers advice on breaking any habit which negatively affects them—such as procrastinating or succumbing to an addiction—as well as replacing it with a positive habit, such as working efficiently or abstaining from an addiction.',
             availableLibraries: 'Vasconselos',
-            coverUrl: '/atomic_habits_cover.jpeg',},
+            coverUrl: '/amor.jpg',},
             {id: 6,
-            title: 'Atomic book2',
+            title: 'Yo el gato',
             author: 'James',
             publicationDate: '2024-02-01',
             genre: 'Fiction',
             description:
               'In Atomic Habits, James Clear gives readers advice on breaking any habit which negatively affects them—such as procrastinating or succumbing to an addiction—as well as replacing it with a positive habit, such as working efficiently or abstaining from an addiction.',
             availableLibraries: 'Vasconselos',
-            coverUrl: '/atomic_habits_cover.jpeg',}
+            coverUrl: '/yoelgato.jpg',}
         ];
         if (isMounted) setBooks(mock);
 
