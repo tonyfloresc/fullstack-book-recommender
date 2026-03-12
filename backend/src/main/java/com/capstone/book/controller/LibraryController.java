@@ -56,4 +56,23 @@ public class LibraryController {
         return ResponseEntity.status(201).body(libService.deleteLibrary(id));
     }
 
+    @PostMapping("/{libId}/{bookId}")
+    //@PreAuthorize("hasRole('ADMIN')")
+    public ResponseEntity<?> addBookToLibrary(
+        @PathVariable("libId") Long libId,
+        @PathVariable("bookId") Integer bookId){
+
+        return ResponseEntity.status(201).body(libService.addBookToLibrary(libId, bookId));
+    }
+
+    @DeleteMapping("/{libId}/{bookId}")
+    //@PreAuthorize("hasRole('ADMIN')")
+    public ResponseEntity<?> deleteBookFromLibrary(
+        @PathVariable("libId") Long libId,
+        @PathVariable("bookId") Integer bookId){
+        
+        return ResponseEntity.status(201).body(libService.removeBookFromLibrary(libId, bookId));
+    }
+
+
 }

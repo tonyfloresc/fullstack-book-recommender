@@ -3,6 +3,8 @@ package com.capstone.book.model;
 import java.util.HashSet;
 import java.util.Set;
 
+import com.fasterxml.jackson.annotation.JsonManagedReference;
+
 import jakarta.persistence.*;
 import jakarta.validation.constraints.NotBlank;
 
@@ -37,6 +39,7 @@ public class Book {
 
 
     //------owner side-------
+    @JsonManagedReference
     @ManyToMany
     @JoinTable(
         name = "library_book",

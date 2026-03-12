@@ -4,6 +4,8 @@ package com.capstone.book.model;
 import java.util.HashSet;
 import java.util.Set;
 
+import com.fasterxml.jackson.annotation.JsonBackReference;
+
 import jakarta.persistence.Entity;
 import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
@@ -25,6 +27,7 @@ public class Library {
     @NotBlank
     private String address;
 
+    @JsonBackReference
     @ManyToMany(mappedBy = "libraries")
     private Set<Book> books = new HashSet<>();
 
