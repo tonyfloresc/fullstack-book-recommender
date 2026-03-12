@@ -21,10 +21,7 @@ import java.nio.file.Paths;
 import java.nio.file.StandardCopyOption;
 import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
-import java.util.Collection;
-import java.util.List;
-import java.util.Objects;
-import java.util.UUID;
+import java.util.*;
 
 @Service
 @Transactional
@@ -52,49 +49,76 @@ public class BookService {
 
 
     // CREATE
-    public Book addBook(Book book, MultipartFile image, Collection<Long> libraryIds) throws BookException {
+    public Book addBook(Book book, MultipartFile image, List<Long> libraryIds) throws BookException {
+
         if (image == null || image.isEmpty()) {
             throw new BookException("Image is required");
         }
 
-        // Set server time
-        LocalDateTime now = LocalDateTime.now();
-        String dateString = now.format(DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss"));
-        book.setAddedDate(dateString);
+        // set server date
+        String now = LocalDateTime.now().format(DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss"));
+        book.setAddedDate(now);
 
-        // Save file
-        String webPath = saveImage(image); // "/uploads/random.jpg"
+        // save image
+        String webPath = saveImage(image);
         book.setCoverImage(webPath);
 
+        // save book first
         book = bookRepository.save(book);
 
+        // link libraries if provided
         if (libraryIds != null) {
-            addLibrariesToBook(book.getBookId(), libraryIds);
+            for (Long libId : libraryIds) {
+                Library lib = libraryRepo.findById(libId)
+                        .orElseThrow(() -> new RuntimeException("Library not found: " + libId));
+                book.addLibrary(lib);
+            }
         }
-
 
         return bookRepository.save(book);
     }
 
     // UPDATE
-    public Book updateBook(Integer id, Book updated, MultipartFile newImage) throws BookException {
+    public Book updateBook(Integer id, Book updated, MultipartFile newImage, List<Long> libraryIds) throws BookException {
+
         Book existing = bookRepository.findById(id)
                 .orElseThrow(() -> new BookException("Book not found"));
 
+        // basic fields
         existing.setTitle(updated.getTitle());
         existing.setAuthor(updated.getAuthor());
         existing.setGenre(updated.getGenre());
         existing.setDescription(updated.getDescription());
         existing.setPublishedDate(updated.getPublishedDate());
 
+        // image replace
         if (newImage != null && !newImage.isEmpty()) {
             deleteStoredImage(existing.getCoverImage());
-            String webPath = saveImage(newImage);
-            existing.setCoverImage(webPath);
+            existing.setCoverImage(saveImage(newImage));
+        }
+
+        Set<Library> current = new HashSet<>(existing.getLibraries());
+        Set<Long> newIds = libraryIds == null ? Set.of() : new HashSet<>(libraryIds);
+
+        // remove libraries no longer included
+        for (Library lib : current) {
+            if (!newIds.contains(lib.getId())) {
+                existing.removeLibrary(lib);
+            }
+        }
+
+        // add new libraries
+        for (Long idLib : newIds) {
+            if (current.stream().noneMatch(l -> l.getId().equals(idLib))) {
+                Library lib = libraryRepo.findById(idLib)
+                        .orElseThrow(() -> new RuntimeException("Library not found: " + idLib));
+                existing.addLibrary(lib);
+            }
         }
 
         return bookRepository.save(existing);
     }
+
 
     // DELETE
     public void deleteBook(Integer id) throws BookException {
@@ -203,6 +227,17 @@ public class BookService {
         try {
             Files.deleteIfExists(path);
         } catch (IOException ignored) {}
+    }
+
+    public Page<Book> search(String q, int page, int size) {
+        if (size <= 0) size = 10;
+        if (page < 0) page = 0;
+
+        Pageable pageable = PageRequest.of(page, size, Sort.by(Sort.Direction.DESC, "addedDate"));
+        if (q == null || q.trim().isEmpty()) {
+            return bookRepository.findAll(pageable);
+        }
+        return bookRepository.search(q.trim(), pageable);
     }
 
 

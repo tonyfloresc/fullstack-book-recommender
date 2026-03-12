@@ -31,6 +31,7 @@ public class BookController {
             @RequestParam("coverImage") MultipartFile image,
             @RequestParam("title") String title,
             @RequestParam("author") String author,
+            @RequestParam("description") String description,
             @RequestParam("publishedDate") String publishedDate,
             @RequestParam("genre") String genre,
             @RequestParam(name = "libraryIds", required = false) List<Long> libraryId
@@ -39,6 +40,7 @@ public class BookController {
         Book book = new Book();
         book.setTitle(title);
         book.setAuthor(author);
+        book.setDescription(description);
         book.setPublishedDate(publishedDate);
         book.setGenre(genre);
 
@@ -67,7 +69,9 @@ public class BookController {
             @RequestParam("author") String author,
             @RequestParam("publishedDate") String publishedDate,
             @RequestParam("genre") String genre,
-            @RequestParam(value = "coverImage", required = false) MultipartFile image // puede venir null
+            @RequestParam("description") String description,
+            @RequestParam(value = "coverImage", required = false) MultipartFile image,
+            @RequestParam(value = "libraryIds", required = false) List<Long> libraryIds
     ) throws BookException {
 
         Book updated = new Book();
@@ -75,8 +79,9 @@ public class BookController {
         updated.setAuthor(author);
         updated.setPublishedDate(publishedDate);
         updated.setGenre(genre);
+        updated.setDescription(description);
 
-        return ResponseEntity.status(200).body(service.updateBook(bookId, updated, image));
+        return ResponseEntity.ok(service.updateBook(bookId, updated, image, libraryIds));
     }
 
 
@@ -129,66 +134,13 @@ public class BookController {
         return ResponseEntity.status(201).body(service.addLibrariesToBook(bookId, libraryId));
     }
 
-
-    // ----------------- Minimal helpers -----------------
-
-    // Ensures coverImage is present, allowed (.jpg/.jpeg/.png), and valid Base64; also normalizes it.
-    private static void validateAndNormalizeCover(Book book) throws BookException {
-        String raw = book.getCoverImage();
-        if (!StringUtils.hasText(raw)) {
-            throw new BookException("Cover image is required");
-        }
-
-        // Detect MIME using data URL when available; otherwise guess by Base64 signature.
-        String mime = detectMime(raw);
-        if (!isAllowedImageMime(mime)) {
-            throw new BookException("Only JPG/JPEG/PNG images are allowed");
-        }
-
-        // Keep only the Base64 payload (remove "data:image/...;base64," if present) and validate.
-        String payload = stripDataPrefix(raw.trim());
-        ensureValidBase64(payload);
-
-        // Store normalized payload
-        book.setCoverImage(payload);
+    @GetMapping("/search")
+    public ResponseEntity<?> searchBooks(
+            @RequestParam("q") String q,
+            @RequestParam(defaultValue = "0") int page,
+            @RequestParam(defaultValue = "10") int size
+    ) {
+        return ResponseEntity.ok(service.search(q, page, size));
     }
-
-    // Remove "data:image/...;base64," if present; otherwise return as-is.
-    private static String stripDataPrefix(String value) {
-        int comma = (value != null) ? value.indexOf(',') : -1;
-        return (value != null && value.startsWith("data:") && comma > 0) ? value.substring(comma + 1) : value;
-    }
-
-    // Check Base64 can be decoded.
-    private static void ensureValidBase64(String payload) throws BookException {
-        try {
-            Base64.getDecoder().decode(payload);
-        } catch (IllegalArgumentException ex) {
-            throw new BookException("Invalid image data");
-        }
-    }
-
-    // Prefer MIME from data URL; otherwise a tiny heuristic for PNG/JPEG.
-    private static String detectMime(String raw) {
-        if (raw != null && raw.startsWith("data:")) {
-            int semi = raw.indexOf(';');
-            if (semi > 5) return raw.substring(5, semi).toLowerCase(Locale.ROOT); // e.g., image/png
-        }
-        String s = stripDataPrefix(raw);
-        if (s != null) {
-            s = s.trim();
-            if (s.startsWith("iVBORw0")) return "image/png";  // PNG
-            if (s.startsWith("/9j/"))     return "image/jpeg"; // JPEG
-        }
-        return "image/*";
-    }
-
-    // Allow only jpg/jpeg/png.
-    private static boolean isAllowedImageMime(String mime) {
-        if (!StringUtils.hasText(mime)) return false;
-        String m = mime.toLowerCase(Locale.ROOT);
-        return m.equals("image/jpeg") || m.equals("image/jpg") || m.equals("image/png");
-    }
-
     
 }
