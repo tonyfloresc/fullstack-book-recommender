@@ -18,7 +18,6 @@ export default function Auth() {
   const navigate = useNavigate();
 
   const onSubmit = async (data) => {
-    console.log(data);
 
     if (isSignup) {
       const sendData = {
@@ -43,6 +42,8 @@ export default function Auth() {
         console.log(error);
         toast.error(error.response?.data?.message || "Error creating account");
       }
+
+      
     } else {
       const loginData = {
         email: data.email,
