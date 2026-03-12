@@ -3,7 +3,9 @@ package com.capstone.book.service;
 
 import com.capstone.book.exception.BookException;
 import com.capstone.book.model.Book;
+import com.capstone.book.model.Library;
 import com.capstone.book.repository.BookRepository;
+import com.capstone.book.repository.LibraryRepository;
 
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.data.domain.*;
@@ -19,6 +21,7 @@ import java.nio.file.Paths;
 import java.nio.file.StandardCopyOption;
 import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
+import java.util.Collection;
 import java.util.List;
 import java.util.Objects;
 import java.util.UUID;
@@ -28,6 +31,9 @@ import java.util.UUID;
 public class BookService {
     @Autowired
     private BookRepository bookRepository;
+
+    @Autowired
+    private LibraryRepository libraryRepo;
 
     @Value("${app.upload-dir}")
     private String uploadDir;
@@ -46,7 +52,7 @@ public class BookService {
 
 
     // CREATE
-    public Book addBook(Book book, MultipartFile image) throws BookException {
+    public Book addBook(Book book, MultipartFile image, Collection<Long> libraryIds) throws BookException {
         if (image == null || image.isEmpty()) {
             throw new BookException("Image is required");
         }
@@ -59,6 +65,13 @@ public class BookService {
         // Save file
         String webPath = saveImage(image); // "/uploads/random.jpg"
         book.setCoverImage(webPath);
+
+        book = bookRepository.save(book);
+
+        if (libraryIds != null) {
+            addLibrariesToBook(book.getBookId(), libraryIds);
+        }
+
 
         return bookRepository.save(book);
     }
@@ -107,6 +120,55 @@ public class BookService {
         );
 
         return bookRepository.findAll(pageable);
+    }
+
+    //=====================Relationship functionalities=======================
+    @Transactional
+    public Book addLibraryToBook(Integer bookId, Long libraryId){
+        Book book = bookRepository.findById(bookId)
+            .orElseThrow(() -> new RuntimeException("Book not found " + bookId));
+
+        Library lib = libraryRepo.findById(libraryId)
+            .orElseThrow(() -> new RuntimeException("Library not found: " + libraryId));
+
+        //Use the helper from book
+        book.addLibrary(lib);
+
+        return bookRepository.save(book);//Owning side
+    }
+
+    @Transactional
+    public Book removeLibraryFromBook(Integer bookId, Long libraryId){
+        Book book = bookRepository.findById(bookId)
+            .orElseThrow(() -> new RuntimeException("Book not found " + bookId));
+
+        Library lib = libraryRepo.findById(libraryId)
+            .orElseThrow(() -> new RuntimeException("Library not found: " + libraryId));
+
+        if (book.getLibraries().contains(lib)) {
+            book.removeLibrary(lib);
+            return bookRepository.save(book);
+        }
+
+        return book;
+    }
+
+    //Add some librearies to book
+
+    @Transactional
+    public Book addLibrariesToBook(Integer bookId, Collection<Long> libraryIds){
+        
+    Book book = bookRepository.findById(bookId)
+        .orElseThrow(() -> new RuntimeException("Book not found: " + bookId));
+
+    for (Long libId : libraryIds) {
+        Library lib = libraryRepo.findById(libId)
+            .orElseThrow(() -> new RuntimeException("Library not found: " + libId));
+        book.addLibrary(lib);
+    }
+
+    return bookRepository.save(book);
+
     }
 
     // Helper — Save file

@@ -31,20 +31,18 @@ public class BookController {
             @RequestParam("coverImage") MultipartFile image,
             @RequestParam("title") String title,
             @RequestParam("author") String author,
-            @RequestParam("description") String description,
             @RequestParam("publishedDate") String publishedDate,
-            @RequestParam("genre") String genre
+            @RequestParam("genre") String genre,
+            @RequestParam(name = "libraryIds", required = false) List<Long> libraryId
     ) throws BookException {
 
         Book book = new Book();
         book.setTitle(title);
         book.setAuthor(author);
-        book.setDescription(description);
         book.setPublishedDate(publishedDate);
         book.setGenre(genre);
-        
 
-        return ResponseEntity.status(201).body(service.addBook(book, image));
+        return ResponseEntity.status(201).body(service.addBook(book, image, libraryId));
     }
 
 
@@ -97,13 +95,39 @@ public class BookController {
 
     
     @GetMapping("/page")
-        public ResponseEntity<Page<Book>> getBooksPaged(
-                @RequestParam(defaultValue = "0") int page,
-                @RequestParam(defaultValue = "10") int size
-        ) {
-            Page<Book> result = service.getBooksPagedRecentFirst(page, size);
-            return ResponseEntity.ok(result);
+    public ResponseEntity<Page<Book>> getBooksPaged(
+        @RequestParam(defaultValue = "0") int page,
+        @RequestParam(defaultValue = "10") int size
+    ) {
+        Page<Book> result = service.getBooksPagedRecentFirst(page, size);
+        return ResponseEntity.ok(result);
         }
+
+    @PostMapping("/{bookId}/{libId}")
+    //@PreAuthorize("hasRole('ADMIN')")
+    public ResponseEntity<?> addLibraryToBook(
+        @PathVariable("bookId") Integer bookId,
+        @PathVariable("libId") Long libraryId
+    ){
+        return ResponseEntity.status(201).body(service.addLibraryToBook(bookId, libraryId));
+    }
+    //@PreAuthorize("hasRole('ADMIN')")
+    @DeleteMapping("/{bookId}/{libId}")
+    public ResponseEntity<?> deleteLibraryToBook(
+        @PathVariable("bookId") Integer bookId,
+        @PathVariable("libraryId") Long libraryId
+    ){
+        return ResponseEntity.status(201).body(service.removeLibraryFromBook(bookId, libraryId));
+    }
+
+    @PostMapping("/collection/{bookId}")
+    //@PreAuthorize("hasRole('ADMIN')")
+    public ResponseEntity<?> addLibrariesToBook(
+        @PathVariable("bookId") Integer bookId,
+        @RequestParam("libraryIds") List<Long> libraryId
+    ){
+        return ResponseEntity.status(201).body(service.addLibrariesToBook(bookId, libraryId));
+    }
 
 
     // ----------------- Minimal helpers -----------------
