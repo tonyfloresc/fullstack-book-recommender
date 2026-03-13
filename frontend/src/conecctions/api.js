@@ -41,3 +41,49 @@ export const deleteBook = async (id) => {
   return response.data;
 };
 
+export const createLibrary = async (data) => {
+ const url = `${import.meta.env.VITE_API_URL}/libraries`;
+ const response = await axios.post(url, data,{
+    headers:{
+      Authorization:`Bearer ${token}`
+    }
+  });
+ return response.data;
+};
+export const getLibraryById = async (id) => {
+ const url = `${import.meta.env.VITE_API_URL}/libraries/${id}`;
+ const response = await axios.get(url,{
+    headers:{
+      Authorization:`Bearer ${token}`
+    }
+  });
+ return response.data;
+};
+export const updateLibrary = async (id, data) => {
+ const url = `${import.meta.env.VITE_API_URL}/libraries/${id}`;
+ const response = await axios.put(url, data,{
+    headers:{
+      Authorization:`Bearer ${token}`
+    }
+  });
+ return response.data;
+};
+export const getAllLibraries = async () => {
+ const url = `${import.meta.env.VITE_API_URL}/libraries`;
+ const response = await axios.get(url,{
+    headers:{
+      Authorization:`Bearer ${token}`
+    }
+  });
+ return response.data;
+};
+export const deleteLibrary = async (id) => {
+ const url = `${import.meta.env.VITE_API_URL}/libraries/${id}`;
+ const response = await axios.delete(url,{
+    headers:{
+      Authorization:`Bearer ${token}`
+    }
+  });
+ return response.data;
+};
+
