@@ -8,7 +8,6 @@ const ProtectedRoute = ({ allowedRoles }) => {
     return <Navigate to="/login" replace />;
   }
 
-  // Verifica si el rol del token está en la lista de permitidos
   const hasAccess = allowedRoles.includes(role);
 
   return hasAccess ? <Outlet /> : <Navigate to="/unauthorized" replace />;
