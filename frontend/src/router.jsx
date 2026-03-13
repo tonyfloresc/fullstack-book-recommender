@@ -16,12 +16,11 @@ const router = createBrowserRouter([
     element: <Layout />,
     children: [
       {
-        element: <ProtectedRoute allowedRoles={["USER", "ADMIN"]} />, // <--- Protege todo lo de abajo
+        element: <ProtectedRoute allowedRoles={["USER", "ADMIN"]} />, 
         children: [
           { index: true, element: <Navigate to="/home" replace /> },
           { path: "home", element: <HomePage /> },
           
-          // Rutas que quizás solo quieres para ADMIN
           {
             element: <ProtectedRoute allowedRoles={["ADMIN"]} />, 
             children: [

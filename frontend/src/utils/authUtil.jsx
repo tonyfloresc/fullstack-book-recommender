@@ -1,3 +1,4 @@
+// utils/authUtil.js
 import { jwtDecode } from "jwt-decode";
 
 export const getRoleFromToken = () => {
@@ -6,7 +7,9 @@ export const getRoleFromToken = () => {
 
   try {
     const decoded = jwtDecode(token);
-    return decoded.role|| null; 
+    const roleRaw = decoded?.role ?? null;
+    if (!roleRaw) return null;
+    return String(roleRaw).trim().toUpperCase(); 
   } catch (error) {
     console.error("Token inválido", error);
     return null;
