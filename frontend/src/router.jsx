@@ -2,6 +2,7 @@ import { createBrowserRouter, Navigate } from "react-router-dom";
 import Layout from "./Components/Layout";
 import HomePage from "./Components/HomePage";
 import ErrorPage from "./Components/ErrorPage";
+import ViewBook from "./BookRecommenderComponents/ViewBook"
 import BookForm from "./BookRecommenderComponents/BookForm";
 import LibraryForm from "./BookRecommenderComponents/LibraryForm";
 import Auth from "./pages/Login/Auth";
@@ -24,6 +25,7 @@ const router = createBrowserRouter([
           {
             element: <ProtectedRoute allowedRoles={["ADMIN"]} />, 
             children: [
+              { path: "viewbook", element: <ViewBook /> },
               { path: "newbook", element: <BookForm /> },
               { path: "editbook/:id", element: <BookForm /> },
               {
