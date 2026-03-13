@@ -73,7 +73,7 @@ export default function ViewBook() {
           id: r.id ?? r.bookId ?? r.libraryId ?? `tmp-${idx}`, // book.id always exists on front
           title: r.title,
           author: r.author,
-          publicationDate: r.publicationDate ?? r.publication_date ?? '',
+          publishedDate: r.publishedDate ?? r.published_date ?? '',
           genre: r.genre,
           description: r.description ?? '',
           availableLibraries: r.availableLibraries ?? r.available_libraries ?? '',
@@ -173,10 +173,10 @@ export default function ViewBook() {
               </div>
 
               <div className="vb-actions">
-                <button className="vb-btn vb-btn--edit" onClick={() => onEdit(b.id)}>
+                <button className="nav-action primary-action active-action" onClick={() => onEdit(b.id)}>
                   Edit
                 </button>
-                <button className="vb-btn vb-btn--delete" onClick={() => onAskDelete(b)}>
+                <button className="nav-action secondary-action active-action" onClick={() => onAskDelete(b)}>
                   Delete
                 </button>
               </div>
@@ -192,7 +192,7 @@ export default function ViewBook() {
                       <strong>Genre:</strong> {b.genre}
                     </span>
                     <span className="vb-meta-item">
-                      <strong>Published:</strong> {b.publicationDate}
+                      <strong>Published:</strong> {b.publishedDate}
                     </span>
                   </div>
                 </header>
