@@ -1,7 +1,6 @@
 import axios from "axios";
 
-const token =  !!localStorage.getItem("AUTH_TOKEN");
-
+const token = localStorage.getItem("AUTH_TOKEN");
 
 export const createBook = async (data) => {
  const api = `${ import.meta.env.VITE_API_URL}/books`
