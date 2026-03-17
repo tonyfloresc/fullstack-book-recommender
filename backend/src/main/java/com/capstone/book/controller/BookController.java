@@ -23,8 +23,6 @@ public class BookController {
     @Autowired
     BookService service;
 
-
-
     @PostMapping(consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
     @PreAuthorize("hasRole('ADMIN')")
     public ResponseEntity<?> addBook(
@@ -34,8 +32,7 @@ public class BookController {
             @RequestParam("description") String description,
             @RequestParam("publishedDate") String publishedDate,
             @RequestParam("genre") String genre,
-            @RequestParam(name = "libraryIds", required = false) List<Long> libraryId
-    ) throws BookException {
+            @RequestParam(name = "libraryIds", required = false) List<Long> libraryId) throws BookException {
 
         Book book = new Book();
         book.setTitle(title);
@@ -46,7 +43,6 @@ public class BookController {
 
         return ResponseEntity.status(201).body(service.addBook(book, image, libraryId));
     }
-
 
     // Read all books
     @GetMapping
@@ -60,7 +56,6 @@ public class BookController {
         return ResponseEntity.ok(service.getBookById(bookId));
     }
 
-
     @PutMapping(value = "/{bookId}", consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
     @PreAuthorize("hasRole('ADMIN')")
     public ResponseEntity<?> updateBook(
@@ -71,8 +66,7 @@ public class BookController {
             @RequestParam("genre") String genre,
             @RequestParam("description") String description,
             @RequestParam(value = "coverImage", required = false) MultipartFile image,
-            @RequestParam(value = "libraryIds", required = false) List<Long> libraryIds
-    ) throws BookException {
+            @RequestParam(value = "libraryIds", required = false) List<Long> libraryIds) throws BookException {
 
         Book updated = new Book();
         updated.setTitle(title);
@@ -84,7 +78,6 @@ public class BookController {
         return ResponseEntity.ok(service.updateBook(bookId, updated, image, libraryIds));
     }
 
-
     // Delete book
     @DeleteMapping("/{bookId}")
     @PreAuthorize("hasRole('ROLE_ADMIN')")
@@ -94,7 +87,7 @@ public class BookController {
     }
 
     @GetMapping("/newest")
-    public ResponseEntity<?> newestBooks(){
+    public ResponseEntity<?> newestBooks() {
         return ResponseEntity.ok(service.getMostRecent());
     }
 
@@ -108,39 +101,35 @@ public class BookController {
         return ResponseEntity.ok(service.getTop15Recent());
     }
 
-    
     @GetMapping("/page")
     public ResponseEntity<Page<Book>> getBooksPaged(
-        @RequestParam(defaultValue = "0") int page,
-        @RequestParam(defaultValue = "10") int size
-    ) {
+            @RequestParam(defaultValue = "0") int page,
+            @RequestParam(defaultValue = "10") int size) {
         Page<Book> result = service.getBooksPagedRecentFirst(page, size);
         return ResponseEntity.ok(result);
-        }
+    }
 
     @PostMapping("/{bookId}/{libId}")
     @PreAuthorize("hasRole('ADMIN')")
     public ResponseEntity<?> addLibraryToBook(
-        @PathVariable("bookId") Integer bookId,
-        @PathVariable("libId") Long libraryId
-    ){
+            @PathVariable("bookId") Integer bookId,
+            @PathVariable("libId") Long libraryId) {
         return ResponseEntity.status(201).body(service.addLibraryToBook(bookId, libraryId));
     }
+
     @PreAuthorize("hasRole('ADMIN')")
     @DeleteMapping("/{bookId}/{libId}")
     public ResponseEntity<?> deleteLibraryToBook(
-        @PathVariable("bookId") Integer bookId,
-        @PathVariable("libraryId") Long libraryId
-    ){
+            @PathVariable("bookId") Integer bookId,
+            @PathVariable("libraryId") Long libraryId) {
         return ResponseEntity.status(201).body(service.removeLibraryFromBook(bookId, libraryId));
     }
 
     @PostMapping("/collection/{bookId}")
     @PreAuthorize("hasRole('ADMIN')")
     public ResponseEntity<?> addLibrariesToBook(
-        @PathVariable("bookId") Integer bookId,
-        @RequestParam("libraryIds") List<Long> libraryId
-    ){
+            @PathVariable("bookId") Integer bookId,
+            @RequestParam("libraryIds") List<Long> libraryId) {
         return ResponseEntity.status(201).body(service.addLibrariesToBook(bookId, libraryId));
     }
 
@@ -148,27 +137,29 @@ public class BookController {
     public ResponseEntity<?> searchBooks(
             @RequestParam("q") String q,
             @RequestParam(defaultValue = "0") int page,
-            @RequestParam(defaultValue = "10") int size
-    ) {
+            @RequestParam(defaultValue = "10") int size) {
         return ResponseEntity.ok(service.search(q, page, size));
     }
 
     @PostMapping("/likes/{bookId}/{userId}")
-    //@PreAuthorize("hasRole('ADMIN')")
+    // @PreAuthorize("hasRole('ADMIN')")
     public ResponseEntity<?> addLike(
-        @PathVariable("bookId") Integer bookId, 
-        @PathVariable("userId") Long userId
-    ){
+            @PathVariable("bookId") Integer bookId,
+            @PathVariable("userId") Long userId) {
         return ResponseEntity.status(200).body(service.addLikes(bookId, userId));
     }
 
     @DeleteMapping("/likes/{bookId}/{userId}")
-    //@PreAuthorize("hasRole('ADMIN')")
+    // @PreAuthorize("hasRole('ADMIN')")
     public ResponseEntity<?> removeLike(
-        @PathVariable("bookId") Integer bookId, 
-        @PathVariable("userId") Long userId
-    ){
+            @PathVariable("bookId") Integer bookId,
+            @PathVariable("userId") Long userId) {
         return ResponseEntity.status(200).body(service.removeLikes(bookId, userId));
     }
-    
+
+    @GetMapping("/me/likes")
+    public List<Book> getMyLikedBooks() {
+        return service.getCurrentUserLikedBooksAll();
+    }
+
 }
