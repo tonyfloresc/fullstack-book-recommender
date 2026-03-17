@@ -87,7 +87,7 @@ public class BookController {
 
     // Delete book
     @DeleteMapping("/{bookId}")
-    @PreAuthorize("hasRole('ADMIN')")
+    @PreAuthorize("hasRole('ROLE_ADMIN')")
     public ResponseEntity<?> deleteBook(@PathVariable Integer bookId) throws BookException {
         service.deleteBook(bookId);
         return ResponseEntity.ok("Book deleted successfully");

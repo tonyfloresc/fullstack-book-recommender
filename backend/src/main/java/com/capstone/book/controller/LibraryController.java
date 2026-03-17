@@ -16,7 +16,7 @@ public class LibraryController {
     LibraryService libService;
 
     @PostMapping
-    @PreAuthorize("hasRole('ADMIN')")
+    @PreAuthorize("hasRole('ROLE_ADMIN')")
     public ResponseEntity addLibrary(@RequestBody Library library){
         return ResponseEntity.status(201).body(libService.createLibrary(library));
     }
@@ -32,7 +32,7 @@ public class LibraryController {
     }
 
     @PutMapping("/{id}")
-    @PreAuthorize("hasRole('ADMIN')")
+    @PreAuthorize("hasRole('ROLE_ADMIN')")
     public ResponseEntity<?> editLibrary(
         @RequestBody Library library,
         @PathVariable("id") Long id){
@@ -40,13 +40,13 @@ public class LibraryController {
         }
     
     @DeleteMapping("/{id}")
-    @PreAuthorize("hasRole('ADMIN')")
+    @PreAuthorize("hasRole('ROLE_ADMIN')")
     public ResponseEntity<?> deleteLibrary(@PathVariable("id") Long id){
         return ResponseEntity.status(201).body(libService.deleteLibrary(id));
     }
 
     @PostMapping("/{libId}/{bookId}")
-    @PreAuthorize("hasRole('ADMIN')")
+    @PreAuthorize("hasRole('ROLE_ADMIN')")
     public ResponseEntity<?> addBookToLibrary(
         @PathVariable("libId") Long libId,
         @PathVariable("bookId") Integer bookId){
@@ -55,7 +55,7 @@ public class LibraryController {
     }
 
     @DeleteMapping("/{libId}/{bookId}")
-    @PreAuthorize("hasRole('ADMIN')")
+    @PreAuthorize("hasRole('ROLE_ADMIN')")
     public ResponseEntity<?> deleteBookFromLibrary(
         @PathVariable("libId") Long libId,
         @PathVariable("bookId") Integer bookId){
