@@ -38,13 +38,13 @@ public class JwtUtil {
                 .compact();
     }
 
-    public String generateToken(String username, String role) {
+    public String generateToken(String username, String role, Long id) {
         Date now = new Date();
         Date expiry = new Date(now.getTime() + expirationMs);
 
         return Jwts.builder()
                 .subject(username)
-                .claims(Map.of("role", role)) // <-- claim de rol
+                .claims(Map.of("role", role, "id", id)) // <-- claim de rol e id
                 .issuedAt(now)
                 .expiration(expiry)
                 .signWith(key, Jwts.SIG.HS256)
