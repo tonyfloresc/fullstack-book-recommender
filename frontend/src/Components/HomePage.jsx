@@ -515,7 +515,7 @@ export default function HomePage() {
                       {selectedBook.libraries.map((lib) => {
                         const hasAddress = !!lib.address;
                         const mapsHref = hasAddress
-                          ? `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(lib.address)}`
+                          ? `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(lib.name+lib.address)}`
                           : null;
 
                         return hasAddress ? (
