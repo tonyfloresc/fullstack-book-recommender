@@ -74,8 +74,8 @@ export default function BookRecommenderNavBar() {
           <div className="brand-block">
             <span className="brand-mark">BF</span>
             <div className="brand-copy">
-              <h2>Book Finder</h2>
-              <p>Exclusive tools for BookRecommenders</p>
+              <h2>Book Recommender</h2>
+              <p>A new world in every book!</p>
             </div>
           </div>
         </Link>

@@ -6,6 +6,8 @@ import ViewBook from "./BookRecommenderComponents/ViewBook"
 import BookForm from "./BookRecommenderComponents/BookForm";
 import LibraryForm from "./BookRecommenderComponents/LibraryForm";
 import Auth from "./pages/Login/Auth";
+import ProtectedRoute from "./utils/ProtectedRoute"; 
+import ViewAll from "./BookRecommenderComponents/ViewAll";
 import ProtectedRoute from "./utils/ProtectedRoute";
 import LibrariesPage from "./BookRecommenderComponents/LibrariesPage";
 import LibrariesTable from "./BookRecommenderComponents/LibraryTable"; 
@@ -23,6 +25,7 @@ const router = createBrowserRouter([
         children: [
           { index: true, element: <Navigate to="/home" replace /> },
           { path: "home", element: <HomePage /> },
+               {path:"viewall", element: <ViewAll/>},
           
           {
             element: <ProtectedRoute allowedRoles={["ADMIN"]} />, 
