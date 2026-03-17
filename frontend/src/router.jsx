@@ -8,6 +8,9 @@ import LibraryForm from "./BookRecommenderComponents/LibraryForm";
 import Auth from "./pages/Login/Auth";
 import ProtectedRoute from "./utils/ProtectedRoute"; 
 import ViewAll from "./BookRecommenderComponents/ViewAll";
+import ProtectedRoute from "./utils/ProtectedRoute";
+import LibrariesPage from "./BookRecommenderComponents/LibrariesPage";
+import LibrariesTable from "./BookRecommenderComponents/LibraryTable"; 
 const router = createBrowserRouter([
   {
     path: "/login",
@@ -31,9 +34,14 @@ const router = createBrowserRouter([
               { path: "newbook", element: <BookForm /> },
               { path: "editbook/:id", element: <BookForm /> },
               {
-                path: "library",
-                children: [{ path: "new", element: <LibraryForm /> }],
-              },
+                  path: 'library',
+                  element: <LibrariesPage />,          // padre con <Outlet/>
+                  children: [
+                    { index: true, element: <LibrariesTable /> },  // /library
+                    { path: 'new', element: <LibraryForm /> },     // /library/new
+                    { path: 'edit/:id', element: <LibraryForm /> } // /library/edit/123
+                  ]
+                },
             ],
           },
 
