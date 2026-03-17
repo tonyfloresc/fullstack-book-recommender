@@ -33,7 +33,11 @@ export default function HomePage() {
   // Modal state
   const [selectedBook, setSelectedBook] = useState(null);
 
+  // Use VITE_API_URL for API, but strip trailing "/api" to build image base
   const RAW_API = import.meta.env.VITE_API_URL || "";
+  const IMAGE_BASE =
+    import.meta.env.VITE_IMAGE_BASE ||
+    (RAW_API ? RAW_API.replace(/\/api\/?$/, "") : "http://localhost:8080");
 
   // Normalize likes to array of user IDs for simple .includes() usage
   const normalizeLikes = (likes) => {
@@ -41,12 +45,7 @@ export default function HomePage() {
     return likes.map((u) => (typeof u === "object" && u !== null ? u.id : u));
   };
 
-  // Image base WITHOUT /api; falls back to http://localhost:8080
-  const IMAGE_BASE =
-    import.meta.env.VITE_IMAGE_BASE ||
-    (RAW_API ? RAW_API.replace(/\/api\/?$/, "") : "http://localhost:8080");
-
-  // Map backend book → UI book
+  // Map backend book → UI book based on your payload
   const toUiBook = (b) => ({
     id: b.bookId ?? b.id,
     bookId: b.bookId ?? b.id,
@@ -55,14 +54,25 @@ export default function HomePage() {
     genre: b.genre,
     coverUrl: b.coverImage
       ? (
-          b.coverImage.startsWith("http")
-            ? b.coverImage
-            : `${IMAGE_BASE}${b.coverImage.startsWith("/") ? "" : "/"}${b.coverImage}`
-        )
+        b.coverImage.startsWith("http")
+          ? b.coverImage
+          : `${IMAGE_BASE}${b.coverImage.startsWith("/") ? "" : "/"}${b.coverImage}`
+      )
       : "https://placehold.co/600x900/eef4ff/1e293b?text=Book+Cover",
     publishedDate: b.publishedDate,
     description: b.description,
+
+    // Likes: array of user objects -> array of IDs
     likes: normalizeLikes(b.likes || []),
+
+    // Libraries as-is, but ensure minimum stable shape
+    libraries: Array.isArray(b.libraries)
+      ? b.libraries.map((lib, i) => ({
+        id: lib.id ?? `lib-${i}`,
+        name: lib.name || "Library",
+        address: lib.address || "",
+      }))
+      : [],
   });
 
   // Decode userId from token (if any)
@@ -136,6 +146,7 @@ export default function HomePage() {
   const openModal = (book) => setSelectedBook(book);
   const closeModal = () => setSelectedBook(null);
 
+  // Escape handling + body scroll lock while modal open
   useEffect(() => {
     const handleEscape = (event) => event.key === "Escape" && closeModal();
     if (selectedBook) {
@@ -186,7 +197,7 @@ export default function HomePage() {
           patchLikes(prev, bookKey, (likes) => likes.filter((uId) => uId !== userId))
         );
 
-        // NEW: Optimistic local update for New Books (fixes heart not updating)
+        // Optimistic local update for New Books (ensures heart color changes instantly)
         setRecentBooks((prev) =>
           patchLikes(prev, bookKey, (likes) => likes.filter((uId) => uId !== userId))
         );
@@ -205,7 +216,7 @@ export default function HomePage() {
           patchLikes(prev, bookKey, (likes) => [...likes, userId])
         );
 
-        // NEW: Optimistic local update for New Books (fixes heart not updating)
+        // Optimistic local update for New Books (ensures heart color changes instantly)
         setRecentBooks((prev) =>
           patchLikes(prev, bookKey, (likes) => [...likes, userId])
         );
@@ -233,6 +244,10 @@ export default function HomePage() {
   // Helper to pass into BookCarousel
   const isBookLikedByMe = (b) => !!userId && (b.likes || []).includes(userId);
 
+  // Build a Google Maps link for a free-text address (used when clicking library name)
+  const getMapsLink = (address) =>
+    `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(address || "")}`;
+
   return (
     <div className="homepage-screen">
       <div className="homepage-content">
@@ -257,11 +272,7 @@ export default function HomePage() {
 
           {/* HERO image (place bookshome.jpg in /public) */}
           <div className="homepage-hero-panel">
-            <img
-              src="/bookshome.jpg"
-              alt="Illustration of reading books"
-              className="homepage-hero-illustration"
-            />
+            /bookshome.jpg
           </div>
         </section>
 
@@ -487,12 +498,51 @@ export default function HomePage() {
                   </span>
                 </div>
 
-                <div className="homepage-modal-synopsis">
+                <div className="homepage-modal-synopsis" style={{ marginTop: 16 }}>
                   <h3 className="homepage-modal-synopsis-title">Synopsis</h3>
                   <p className="homepage-modal-synopsis-text">
                     {selectedBook.description || "No description available."}
                   </p>
                 </div>
+
+                {/* Libraries BELOW Synopsis; shown ONLY if there are libraries.
+    Each item shows ONLY the library name as a small chip.
+    Clicking the name opens Google Maps using the address. */}
+                {Array.isArray(selectedBook.libraries) && selectedBook.libraries.length > 0 && (
+                  <div className="homepage-modal-libraries">
+                    <div className="homepage-modal-libraries-label">Libraries</div>
+                    <div className="homepage-modal-libraries-chips">
+                      {selectedBook.libraries.map((lib) => {
+                        const hasAddress = !!lib.address;
+                        const mapsHref = hasAddress
+                          ? `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(lib.address)}`
+                          : null;
+
+                        return hasAddress ? (
+                          <a
+                            key={lib.id ?? `${lib.name}-${lib.address}`}
+                            href={mapsHref}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            className="library-chip"
+                            title="Open in Google Maps"
+                          >
+                            {lib.name || "Library"}
+                          </a>
+                        ) : (
+                          <span
+                            key={lib.id ?? `${lib.name}-no-address`}
+                            className="library-chip is-disabled"
+                            title="No address"
+                          >
+                            {lib.name || "Library"}
+                          </span>
+                        );
+                      })}
+                    </div>
+                  </div>
+                )}
+
               </div>
             </div>
           </div>

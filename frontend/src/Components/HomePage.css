@@ -1,9 +1,14 @@
+/* ============================
+   HOME PAGE — LAYOUT & THEME
+   ============================ */
+
 .homepage-screen {
   min-height: 100vh;
+  /* NEW: Neutral, subtle background that doesn't clash with UI colors */
   background:
-    radial-gradient(circle at top left, rgba(79, 124, 255, 0.18), transparent 28%),
-    radial-gradient(circle at top right, rgba(212, 169, 79, 0.18), transparent 26%),
-    linear-gradient(180deg, #f8fbff 0%, #eef4ff 100%);
+    radial-gradient(1200px 600px at 15% -10%, rgba(15, 23, 42, 0.035), transparent 50%),
+    radial-gradient(900px 500px at 85% -20%, rgba(0, 0, 0, 0.03), transparent 46%),
+    linear-gradient(180deg, #fafafa 0%, #f3f5f8 100%);
   color: #1e293b;
 }
 
@@ -322,6 +327,7 @@
   aspect-ratio: 3 / 4;
   background: linear-gradient(135deg, #dde8ff, #f0f4ff);
   overflow: hidden;
+  position: relative; /* for like button */
 }
 
 .homepage-book-cover {
@@ -383,6 +389,10 @@
   display: grid;
   gap: 8px;
 }
+
+/* =======================
+   MODAL
+   ======================= */
 
 .homepage-modal-overlay {
   position: fixed;
@@ -453,30 +463,180 @@
 .homepage-modal-meta {
   display: grid;
   gap: 10px;
-  margin-bottom: 24px;
-  padding: 18px;
-  border-radius: 18px;
-  background: rgba(79, 124, 255, 0.08);
+  margin-bottom: 18px;
+  padding: 14px;
+  border-radius: 14px;
+  background: rgba(79, 124, 255, 0.06);
   border: 1px solid rgba(79, 124, 255, 0.12);
 }
 
 .homepage-modal-synopsis {
-  padding: 22px;
-  border-radius: 18px;
+  padding: 18px;
+  border-radius: 14px;
   background: rgba(212, 169, 79, 0.08);
   border: 1px solid rgba(212, 169, 79, 0.16);
 }
 
 .homepage-modal-synopsis-title {
-  margin: 0 0 12px;
+  margin: 0 0 10px;
   color: #13243f;
 }
 
 .homepage-modal-synopsis-text {
   margin: 0;
-  line-height: 1.8;
+  line-height: 1.7;
   color: #475569;
 }
+
+/* =======================
+   LIKE BUTTON (on cover)
+   ======================= */
+
+.homepage-like-button {
+  position: absolute;
+  top: 12px;
+  right: 12px;
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.85);
+  backdrop-filter: blur(4px);
+  border: 1px solid rgba(255, 255, 255, 0.5);
+  color: #000000;
+  display: grid;
+  place-items: center;
+  font-size: 1.1rem;
+  cursor: pointer;
+  transition: all 0.2s ease;
+  z-index: 10;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+}
+
+.homepage-like-button:hover {
+  transform: scale(1.1);
+  color: #ef4444;
+}
+
+.homepage-like-button.liked {
+  color: #ef4444;
+  background: #ffffff;
+}
+
+.homepage-like-button i {
+  margin-top: 2px;
+}
+
+/* ===============================
+   CAROUSEL (horizontal scrolling)
+   =============================== */
+
+.homepage-carousels-wrapper {
+  display: flex;
+  flex-direction: column;
+  gap: 40px;
+}
+
+.homepage-carousel-container {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.homepage-carousel-title {
+  margin: 0;
+  font-size: 1.5rem;
+  color: #13243f;
+  border-bottom: 2px solid rgba(79, 124, 255, 0.2);
+  padding-bottom: 8px;
+  display: inline-block;
+}
+
+.carousel-scroll {
+  display: flex !important;
+  flex-wrap: nowrap;
+  overflow-x: auto;
+  gap: 20px;
+  padding-bottom: 16px;
+  scrollbar-width: thin;
+  scrollbar-color: rgba(79, 124, 255, 0.4) transparent;
+}
+
+.carousel-scroll::-webkit-scrollbar {
+  height: 8px;
+}
+
+.carousel-scroll::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+.carousel-scroll::-webkit-scrollbar-thumb {
+  background-color: rgba(79, 124, 255, 0.4);
+  border-radius: 999px;
+}
+
+.carousel-scroll .homepage-book-card {
+  flex: 0 0 clamp(240px, 20vw, 280px);
+}
+
+/* ==============================
+   LIBRARIES — COMPACT CHIP LIST
+   ============================== */
+
+/* Container below Synopsis; very compact and unobtrusive */
+.homepage-modal-libraries {
+  margin-top: 12px;
+}
+
+.homepage-modal-libraries-chips {
+  margin-top: 8px;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.homepage-modal-libraries-label {
+  margin-top: 12px;
+  font-size: 0.75rem;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: #475569;
+}
+
+/* tiny chips; only the name is visible; opens Google Maps on click */
+.library-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 10px;
+  font-size: 12px;
+  font-weight: 600;
+  color: #0f172a;
+  background: rgba(15, 23, 42, 0.04);
+  border: 1px solid rgba(15, 23, 42, 0.08);
+  border-radius: 999px;
+  text-decoration: none;
+  transition: background 0.2s ease, transform 0.2s ease, color 0.2s ease;
+}
+
+.library-chip:hover {
+  background: rgba(15, 23, 42, 0.08);
+  transform: translateY(-1px);
+  color: #0b1220;
+}
+
+.library-chip:active {
+  transform: translateY(0);
+}
+
+.library-chip.is-disabled {
+  opacity: 0.65;
+  pointer-events: none;
+}
+
+/* =======================
+   RESPONSIVE
+   ======================= */
 
 @keyframes homepage-modalFadeIn {
   from {
@@ -565,94 +725,4 @@
   .homepage-book-grid {
     grid-template-columns: 1fr;
   }
-}
-
-/* --- New Carousel Styles --- */
-
-.homepage-carousels-wrapper {
-  display: flex;
-  flex-direction: column;
-  gap: 40px;
-}
-
-.homepage-carousel-container {
-  display: flex;
-  flex-direction: column;
-  gap: 16px;
-}
-
-.homepage-carousel-title {
-  margin: 0;
-  font-size: 1.5rem;
-  color: #13243f;
-  border-bottom: 2px solid rgba(79, 124, 255, 0.2);
-  padding-bottom: 8px;
-  display: inline-block;
-}
-
-.carousel-scroll {
-  display: flex !important;
-  flex-wrap: nowrap;
-  overflow-x: auto;
-  gap: 20px;
-  padding-bottom: 16px;
-  scrollbar-width: thin;
-  scrollbar-color: rgba(79, 124, 255, 0.4) transparent;
-}
-
-.carousel-scroll::-webkit-scrollbar {
-  height: 8px;
-}
-
-.carousel-scroll::-webkit-scrollbar-track {
-  background: transparent;
-}
-
-.carousel-scroll::-webkit-scrollbar-thumb {
-  background-color: rgba(79, 124, 255, 0.4);
-  border-radius: 999px;
-}
-
-.carousel-scroll .homepage-book-card {
-  flex: 0 0 clamp(240px, 20vw, 280px); /* Fixed width for cards inside the carousel */
-}
-
-/* --- Like Button Styles --- */
-
-.homepage-book-cover-wrap {
-  position: relative;
-}
-
-.homepage-like-button {
-  position: absolute;
-  top: 12px;
-  right: 12px;
-  width: 36px;
-  height: 36px;
-  border-radius: 50%;
-  background: rgba(255, 255, 255, 0.85);
-  backdrop-filter: blur(4px);
-  border: 1px solid rgba(255, 255, 255, 0.5);
-  color: #000000; /* Black outline */
-  display: grid;
-  place-items: center;
-  font-size: 1.1rem;
-  cursor: pointer;
-  transition: all 0.2s ease;
-  z-index: 10;
-  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
-}
-
-.homepage-like-button:hover {
-  transform: scale(1.1);
-  color: #ef4444; /* Red hint on hover */
-}
-
-.homepage-like-button.liked {
-  color: #ef4444; /* Solid red when liked */
-  background: #ffffff;
-}
-
-.homepage-like-button i {
-  margin-top: 2px;
 }
