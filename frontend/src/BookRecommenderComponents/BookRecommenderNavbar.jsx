@@ -4,11 +4,8 @@ import "./BookRecommenderNavBar.css";
 import { getRoleFromToken } from "../utils/authUtil";
 
 export default function BookRecommenderNavBar() {
-  // === Lógica de roles (tomada del primer navbar) ===
   const role = getRoleFromToken();
-  // console.log("role:", role);
 
-  // === Lógica del segundo navbar (se conserva tal cual) ===
   const location = useLocation();
   const navigate = useNavigate();
 
@@ -82,13 +79,17 @@ export default function BookRecommenderNavBar() {
 
         <nav className="topbar-nav">
           <a href="/home">Home</a>
-          <a href="/home#modules">Modules</a>
-          <a href="/home#features">Features</a>
-          <a href="/home#inventory">Library</a>
+          <a href="/viewall">Library</a>
           <a href="/home#contact">Contact</a>
         </nav>
 
         <div className="topbar-actions">
+          <NavLink
+                to="/liked"
+                className={"nav-action primary-action active-action"}
+              >
+                Favorite Books
+              </NavLink>
           {role === "ADMIN" && (
             <>
               <NavLink
