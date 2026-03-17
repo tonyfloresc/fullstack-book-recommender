@@ -272,7 +272,10 @@ export default function HomePage() {
 
           {/* HERO image (place bookshome.jpg in /public) */}
           <div className="homepage-hero-panel">
-            /bookshome.jpg
+            <img 
+            className="homepage-hero-illustration"
+            src="bookshome.jpg" 
+            alt="home illustration" />
           </div>
         </section>
 
