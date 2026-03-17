@@ -2,6 +2,7 @@ import { useEffect, useState, useMemo } from "react";
 import "./ViewBook.css";
 import {
   getAllBooks,
+  getBookLikes,
   getMostLikedBooks,
   getRecentBooksLimited,
 } from "../conecctions/api.js";
@@ -20,7 +21,6 @@ export default function ViewAll() {
   const [searchParams] = useSearchParams();
   const type = searchParams.get("type");
 
-  
   useEffect(() => {
     let alive = true;
     async function load() {
@@ -28,12 +28,13 @@ export default function ViewAll() {
         setLoading(true);
         setErr("");
 
-       
         let data;
         if (type === "popular") {
           data = await getMostLikedBooks();
         } else if (type === "new-books") {
           data = await getRecentBooksLimited();
+        } else if (type === "like") {
+          data = await getBookLikes();
         } else {
           data = await getAllBooks();
         }
@@ -58,12 +59,11 @@ export default function ViewAll() {
     }
     load();
     return () => { alive = false; };
-  }, [type]); 
+  }, [type]);
 
   const norm = (s) =>
     (s ?? "").toString().normalize("NFD").replace(/\p{Diacritic}/gu, "").toLowerCase().trim();
 
-  
   const filtered = useMemo(() => {
     const q = norm(query);
     if (!q) return books;
@@ -75,7 +75,6 @@ export default function ViewAll() {
     );
   }, [books, query]);
 
-  
   const totalItems = filtered.length;
   const totalPages = Math.max(1, Math.ceil(totalItems / perPage));
 
@@ -92,10 +91,10 @@ export default function ViewAll() {
     return filtered.slice(start, start + perPage);
   }, [filtered, page]);
 
-
   const getTitle = () => {
     if (type === "popular") return "Most Popular Books";
     if (type === "new-books") return "New Arrivals";
+    if (type === "like") return "Liked Books";
     return "All Books";
   };
 
