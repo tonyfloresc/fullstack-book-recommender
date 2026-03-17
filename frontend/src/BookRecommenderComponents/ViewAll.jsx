@@ -8,7 +8,7 @@ import {
 } from "../conecctions/api.js";
 import SearchBar from "./SearchBarViewBook.jsx";
 import Pagination from "./PaginationViewBook.jsx";
-import { useSearchParams } from "react-router-dom";
+import { useNavigate, useSearchParams } from "react-router-dom";
 
 export default function ViewAll() {
   const [books, setBooks] = useState([]);
@@ -20,6 +20,8 @@ export default function ViewAll() {
 
   const [searchParams] = useSearchParams();
   const type = searchParams.get("type");
+
+  const navigate = useNavigate()
 
   useEffect(() => {
     let alive = true;
@@ -113,12 +115,12 @@ export default function ViewAll() {
       <button
                 type="button"
                 className="buttonBack"
-                onClick={() => navigate("/viewall")}//PONER RUTA PARA BOTON BACK*****
+                onClick={() => navigate(-1)}//PONER RUTA PARA BOTON BACK*****
               >
                Back
               </button>
     </div>
-      <h1 className="vb-title">Books List</h1>
+      
       <h1 className="vb-title">{getTitle()}</h1>
 
       <SearchBar

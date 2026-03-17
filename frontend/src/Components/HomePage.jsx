@@ -327,7 +327,7 @@ export default function HomePage() {
               <button
                 type="button"
                 className="homepage-inventory-link"
-                onClick={() => navigate("/viewall")}//VIEW NEW BOOKS*****
+                onClick={() => navigate("/viewall?type=new-books")}//VIEW NEW BOOKS*****
               >
                 View All
               </button>
@@ -364,7 +364,7 @@ export default function HomePage() {
               <button
                 type="button"
                 className="homepage-inventory-link"
-                onClick={() => navigate("/viewall")}//VIEW LIKES****
+                onClick={() => navigate("/viewall?type=like")}//VIEW LIKES****
               >
                 View All
               </button>
