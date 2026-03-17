@@ -69,7 +69,7 @@ export default function BookRecommenderNavBar() {
       <div className="topbar">
         <Link to="/home" className="brand-block-link">
           <div className="brand-block">
-            <span className="brand-mark">BF</span>
+            <span className="brand-mark">BR</span>
             <div className="brand-copy">
               <h2>Book Recommender</h2>
               <p>A new world in every book!</p>
