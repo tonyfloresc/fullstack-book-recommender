@@ -1,0 +1,214 @@
+/* =========================================
+   BOOK CAROUSEL – FULL STYLES (Home aligned)
+   Matches HomePage.css colors, borders & shadows
+   ========================================= */
+
+/* ---- Container & viewport ---- */
+.bc {
+  position: relative;
+}
+
+.bc-viewport {
+  position: relative;
+  overflow-x: auto;
+  overflow-y: hidden;
+  scroll-behavior: smooth;
+
+  /* side padding so arrows are inside (not clipped) */
+  padding: 0 36px;
+
+  /* hide native scrollbar */
+  scrollbar-width: none;
+}
+.bc-viewport::-webkit-scrollbar { display: none; }
+
+/* Track MUST declare column-gap; JS reads this for paging math */
+.bc-track {
+  display: flex;
+  column-gap: 20px; /* Home uses 20px gaps in grids */
+  padding: 4px 0;
+}
+
+/* ---- Controls (arrows) ---- */
+/* Glassy look to match .homepage-* cards */
+.bc-ctrl {
+  position: absolute;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 40px;
+  height: 40px;
+  border-radius: 999px;
+
+  background: rgba(255, 255, 255, 0.84);
+  backdrop-filter: blur(10px);
+  border: 1px solid rgba(255, 255, 255, 0.8);
+  color: #0f172a;
+
+  line-height: 40px;
+  text-align: center;
+  font-size: 20px;
+  cursor: pointer;
+  z-index: 10;
+
+  box-shadow: 0 18px 40px rgba(15, 23, 42, 0.14);
+  transition: transform 0.18s ease, box-shadow 0.18s ease, background 0.18s ease;
+}
+.bc-ctrl[disabled] { opacity: .45; cursor: default; }
+.bc-ctrl--prev { left: 8px; }
+.bc-ctrl--next { right: 8px; }
+.bc-ctrl:hover:not([disabled]) {
+  transform: translateY(-50%) scale(1.05);
+  box-shadow: 0 22px 56px rgba(15, 23, 42, 0.18);
+}
+
+/* ---- Pagination dots ---- */
+.bc-dots {
+  display: flex;
+  justify-content: center;
+  gap: 8px;
+  margin-top: 10px;
+}
+.bc-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 999px;
+  border: none;
+  background: #cbd5e1;        /* slate-300 (consistent with home neutrals) */
+  cursor: pointer;
+  transition: transform .12s ease, background .2s ease;
+}
+.bc-dot.is-active { background: #0f172a; } /* same as headings */
+.bc-dot:hover { transform: scale(1.1); }
+
+/* ===============================
+   CARD – copied/adapted from Home
+   =============================== */
+.bc-card {
+  /* bigger cards (wider than 220px) */
+  min-width: 216px;
+  max-width: 216px;
+
+  border-radius: 24px;
+  overflow: hidden;
+  cursor: pointer;
+  padding: 0;                   /* no inner padding around content */
+  text-align: left;
+
+  /* EXACT Home look */
+  background: rgba(255, 255, 255, 0.84);
+  backdrop-filter: blur(10px);
+  border: 1px solid rgba(255, 255, 255, 0.8);
+  box-shadow: 0 18px 40px rgba(15, 23, 42, 0.14);
+
+  transition: transform 0.25s ease, box-shadow 0.25s ease, border-color .25s ease;
+}
+.bc-card:hover {
+  transform: translateY(-6px);
+  box-shadow: 0 30px 80px rgba(15, 23, 42, 0.22);
+}
+
+/* ---- Media (cover) – FULL BLEED, no white bands ---- */
+.bc-card__media {
+  aspect-ratio: 3 / 4;          /* same ratio used in home cards */
+  background: linear-gradient(135deg, #dde8ff, #f0f4ff);
+  overflow: hidden;
+}
+.bc-card__media img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;            /* ensure the image fully covers the box */
+  object-position: center;
+  display: block;               /* remove inline-gap */
+  transition: transform 300ms ease;
+}
+.bc-card:hover .bc-card__media img { transform: scale(1.04); }
+
+/* ---- Body (copied from home spacing) ---- */
+.bc-card__body {
+  padding: 18px;
+  background: #fff;             /* keeps text readable and clean */
+}
+
+/* Tag (genre) – golden uppercase like Home */
+.bc-card__tag {
+  margin: 0 0 8px;
+  font-size: 0.78rem;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: #7c5b24;               /* golden accent */
+}
+
+/* Title – same tone & hierarchy as Home */
+.bc-card__title {
+  margin: 0 0 8px;
+  font-size: 1.12rem;           /* slightly larger in bigger card */
+  line-height: 1.35;
+  color: #13243f;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  transition: color 200ms ease;
+}
+.bc-card:hover .bc-card__title { color: #0f172a; }
+
+/* Author – slate body color like Home */
+.bc-card__author {
+  margin: 0 0 14px;
+  color: #64748b;
+  font-size: 0.96rem;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* Meta – date left, Book ID right (if rendered for ADMIN) */
+.bc-card__meta {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  font-size: 0.9rem;
+  color: #475569;               /* slate-600 */
+  border-top: 1px solid rgba(2, 6, 23, 0.08);
+  padding-top: 10px;
+}
+.bc-card__meta span:first-child { opacity: 0.9; }
+.bc-card__meta span:last-child {
+  margin-left: auto;            /* push Book ID to the far right edge */
+  text-align: right;
+  white-space: nowrap;
+  font-weight: 600;
+  color: #334155;               /* subtle emphasis */
+}
+
+/* ---- Keyboard focus (a11y) – same visual language as Home ---- */
+.bc-card:focus-visible {
+  outline: none;
+  box-shadow:
+    0 0 0 3px rgba(99, 102, 241, 0.35),
+    0 22px 50px rgba(15, 23, 42, 0.18);
+  transform: translateY(-4px);
+}
+
+/* ---- Reduced motion respect ---- */
+@media (prefers-reduced-motion: reduce) {
+  .bc-card,
+  .bc-card__media img,
+  .bc-ctrl,
+  .bc-dot {
+    transition: none !important;
+  }
+}
+
+/* ---- Responsive: keep the feel on small screens ---- */
+@media (max-width: 640px) {
+  .bc-viewport { padding: 0 28px; }
+  .bc-ctrl--prev { left: 6px; }
+  .bc-ctrl--next { right: 6px; }
+
+  /* slightly narrower cards for small screens */
+  .bc-card {
+    min-width: 224px;
+    max-width: 224px;
+  }
+}

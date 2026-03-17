@@ -505,6 +505,7 @@
   .homepage-hero-copy,
   .homepage-hero-panel {
     grid-column: span 2;
+    
   }
 
   .homepage-book-grid {
@@ -566,93 +567,80 @@
     grid-template-columns: 1fr;
   }
 }
-
-/* --- New Carousel Styles --- */
-
-.homepage-carousels-wrapper {
-  display: flex;
-  flex-direction: column;
-  gap: 40px;
+/* Smooth transitions on grid cards */
+.homepage-book-card {
+  transition:
+    transform 220ms ease,
+    box-shadow 220ms ease,
+    background-color 220ms ease,
+    border-color 220ms ease;
+  will-change: transform;
 }
 
-.homepage-carousel-container {
-  display: flex;
-  flex-direction: column;
-  gap: 16px;
-}
-
-.homepage-carousel-title {
-  margin: 0;
-  font-size: 1.5rem;
-  color: #13243f;
-  border-bottom: 2px solid rgba(79, 124, 255, 0.2);
-  padding-bottom: 8px;
-  display: inline-block;
-}
-
-.carousel-scroll {
-  display: flex !important;
-  flex-wrap: nowrap;
-  overflow-x: auto;
-  gap: 20px;
-  padding-bottom: 16px;
-  scrollbar-width: thin;
-  scrollbar-color: rgba(79, 124, 255, 0.4) transparent;
-}
-
-.carousel-scroll::-webkit-scrollbar {
-  height: 8px;
-}
-
-.carousel-scroll::-webkit-scrollbar-track {
-  background: transparent;
-}
-
-.carousel-scroll::-webkit-scrollbar-thumb {
-  background-color: rgba(79, 124, 255, 0.4);
-  border-radius: 999px;
-}
-
-.carousel-scroll .homepage-book-card {
-  flex: 0 0 clamp(240px, 20vw, 280px); /* Fixed width for cards inside the carousel */
-}
-
-/* --- Like Button Styles --- */
-
+/* Image zoom on hover */
 .homepage-book-cover-wrap {
-  position: relative;
+  overflow: hidden; /* already present, keeps zoom inside corners */
+}
+.homepage-book-cover {
+  transition: transform 300ms ease;
 }
 
-.homepage-like-button {
-  position: absolute;
-  top: 12px;
-  right: 12px;
-  width: 36px;
-  height: 36px;
-  border-radius: 50%;
-  background: rgba(255, 255, 255, 0.85);
-  backdrop-filter: blur(4px);
-  border: 1px solid rgba(255, 255, 255, 0.5);
-  color: #000000; /* Black outline */
-  display: grid;
-  place-items: center;
-  font-size: 1.1rem;
-  cursor: pointer;
-  transition: all 0.2s ease;
-  z-index: 10;
-  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+/* Title subtle emphasis on hover/focus */
+.homepage-book-title {
+  transition: color 200ms ease;
 }
 
-.homepage-like-button:hover {
-  transform: scale(1.1);
-  color: #ef4444; /* Red hint on hover */
+/* Hover effect (mouse) */
+.homepage-book-card:hover {
+  transform: translateY(-6px);
+  box-shadow: 0 30px 80px rgba(15, 23, 42, 0.22);
+  background: rgba(255, 255, 255, 0.92);
+  border-color: rgba(255, 255, 255, 0.95);
+}
+.homepage-book-card:hover .homepage-book-cover {
+  transform: scale(1.04);
+}
+.homepage-book-card:hover .homepage-book-title {
+  color: #0f172a; /* slightly darker */
 }
 
-.homepage-like-button.liked {
-  color: #ef4444; /* Solid red when liked */
+/* Keyboard focus (accessibility) */
+.homepage-book-card:focus-visible {
+  outline: none;
+  box-shadow:
+    0 0 0 3px rgba(99, 102, 241, 0.35),
+    0 20px 50px rgba(15, 23, 42, 0.18);
+  transform: translateY(-4px);
+}
+
+/* Respect reduced motion */
+@media (prefers-reduced-motion: reduce) {
+  .homepage-book-card,
+  .homepage-book-cover,
+  .homepage-book-title {
+    transition: none !important;
+  }
+}
+
+/* Round the actual image */
+.homepage-hero-illustration {
+  display: block;
+  width: 100%;
+  height: auto;
+  border-radius: 20px !important;  /* image gets rounded */
+  border: 1px solid rgba(2,6,23,.06);
+  box-shadow: 0 18px 50px rgba(2,6,23,.15);
+}
+
+
+
+
+
+.bc-card {
+  padding: 6px;
+}
+
+.bc-card > * {
   background: #ffffff;
+  border-radius: 10px;
 }
-
-.homepage-like-button i {
-  margin-top: 2px;
-}
