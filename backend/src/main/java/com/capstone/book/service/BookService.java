@@ -1,6 +1,5 @@
 package com.capstone.book.service;
 
-
 import com.capstone.book.exception.BookException;
 import com.capstone.book.model.Book;
 import com.capstone.book.model.Library;
@@ -11,6 +10,8 @@ import com.capstone.book.repository.UserRepository;
 
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.data.domain.*;
+import org.springframework.security.core.Authentication;
+import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -40,8 +41,6 @@ public class BookService {
     @Value("${app.upload-dir}")
     private String uploadDir;
 
-
-
     public List<Book> getAllBooks() {
         return bookRepository.findAll();
     }
@@ -50,8 +49,6 @@ public class BookService {
         return bookRepository.findById(id)
                 .orElseThrow(() -> new BookException("Book not found with ID: " + id));
     }
-
-
 
     // CREATE
     public Book addBook(Book book, MultipartFile image, List<Long> libraryIds) throws BookException {
@@ -84,7 +81,8 @@ public class BookService {
     }
 
     // UPDATE
-    public Book updateBook(Integer id, Book updated, MultipartFile newImage, List<Long> libraryIds) throws BookException {
+    public Book updateBook(Integer id, Book updated, MultipartFile newImage, List<Long> libraryIds)
+            throws BookException {
 
         Book existing = bookRepository.findById(id)
                 .orElseThrow(() -> new BookException("Book not found"));
@@ -124,7 +122,6 @@ public class BookService {
         return bookRepository.save(existing);
     }
 
-
     // DELETE
     public void deleteBook(Integer id) throws BookException {
         Book book = bookRepository.findById(id)
@@ -134,7 +131,7 @@ public class BookService {
         bookRepository.deleteById(id);
     }
 
-    public List<Book> getMostRecent(){
+    public List<Book> getMostRecent() {
         return bookRepository.findAllByOrderByAddedDateDesc();
     }
 
@@ -146,41 +143,41 @@ public class BookService {
         return bookRepository.findTop15RecentBooks();
     }
 
-
     public Page<Book> getBooksPagedRecentFirst(int page, int size) {
-        if (size <= 0) size = 5; // default: 10
-        if (page < 0) page = 0;   // avoid negatives
+        if (size <= 0)
+            size = 5; // default: 10
+        if (page < 0)
+            page = 0; // avoid negatives
 
         Pageable pageable = PageRequest.of(
                 page,
-                size
-        );
+                size);
 
         return bookRepository.findAll(pageable);
     }
 
-    //=====================Relationship functionalities=======================
+    // =====================Relationship functionalities=======================
     @Transactional
-    public Book addLibraryToBook(Integer bookId, Long libraryId){
+    public Book addLibraryToBook(Integer bookId, Long libraryId) {
         Book book = bookRepository.findById(bookId)
-            .orElseThrow(() -> new RuntimeException("Book not found " + bookId));
+                .orElseThrow(() -> new RuntimeException("Book not found " + bookId));
 
         Library lib = libraryRepo.findById(libraryId)
-            .orElseThrow(() -> new RuntimeException("Library not found: " + libraryId));
+                .orElseThrow(() -> new RuntimeException("Library not found: " + libraryId));
 
-        //Use the helper from book
+        // Use the helper from book
         book.addLibrary(lib);
 
-        return bookRepository.save(book);//Owning side
+        return bookRepository.save(book);// Owning side
     }
 
     @Transactional
-    public Book removeLibraryFromBook(Integer bookId, Long libraryId){
+    public Book removeLibraryFromBook(Integer bookId, Long libraryId) {
         Book book = bookRepository.findById(bookId)
-            .orElseThrow(() -> new RuntimeException("Book not found " + bookId));
+                .orElseThrow(() -> new RuntimeException("Book not found " + bookId));
 
         Library lib = libraryRepo.findById(libraryId)
-            .orElseThrow(() -> new RuntimeException("Library not found: " + libraryId));
+                .orElseThrow(() -> new RuntimeException("Library not found: " + libraryId));
 
         if (book.getLibraries().contains(lib)) {
             book.removeLibrary(lib);
@@ -190,21 +187,21 @@ public class BookService {
         return book;
     }
 
-    //Add some librearies to book
+    // Add some librearies to book
 
     @Transactional
-    public Book addLibrariesToBook(Integer bookId, Collection<Long> libraryIds){
-        
-    Book book = bookRepository.findById(bookId)
-        .orElseThrow(() -> new RuntimeException("Book not found: " + bookId));
+    public Book addLibrariesToBook(Integer bookId, Collection<Long> libraryIds) {
 
-    for (Long libId : libraryIds) {
-        Library lib = libraryRepo.findById(libId)
-            .orElseThrow(() -> new RuntimeException("Library not found: " + libId));
-        book.addLibrary(lib);
-    }
+        Book book = bookRepository.findById(bookId)
+                .orElseThrow(() -> new RuntimeException("Book not found: " + bookId));
 
-    return bookRepository.save(book);
+        for (Long libId : libraryIds) {
+            Library lib = libraryRepo.findById(libId)
+                    .orElseThrow(() -> new RuntimeException("Library not found: " + libId));
+            book.addLibrary(lib);
+        }
+
+        return bookRepository.save(book);
 
     }
 
@@ -230,14 +227,13 @@ public class BookService {
         }
     }
 
-    
     @Transactional
-    public Book addLikes(Integer bookId, Long userId){
+    public Book addLikes(Integer bookId, Long userId) {
         Book book = bookRepository.findById(bookId)
-            .orElseThrow(() -> new RuntimeException("Book not found " + bookId));
+                .orElseThrow(() -> new RuntimeException("Book not found " + bookId));
 
         User user = userRepo.findById(userId)
-            .orElseThrow(() -> new RuntimeException("Library not found: " + userId));
+                .orElseThrow(() -> new RuntimeException("Library not found: " + userId));
 
         book.addLikes(user);
 
@@ -245,37 +241,40 @@ public class BookService {
     }
 
     @Transactional
-    public Book removeLikes(Integer bookId, Long userId){
+    public Book removeLikes(Integer bookId, Long userId) {
         Book book = bookRepository.findById(bookId)
-            .orElseThrow(() -> new RuntimeException("Book not found " + bookId));
+                .orElseThrow(() -> new RuntimeException("Book not found " + bookId));
 
         User user = userRepo.findById(userId)
-            .orElseThrow(() -> new RuntimeException("Library not found: " + userId));
+                .orElseThrow(() -> new RuntimeException("Library not found: " + userId));
 
         if (book.getLikes().contains(user)) {
             book.removeLikes(user);
             return bookRepository.save(book);
         }
-        
+
         return book;
     }
 
-
     // Helper — Delete file
     private void deleteStoredImage(String webPath) {
-        if (webPath == null || webPath.isEmpty()) return;
+        if (webPath == null || webPath.isEmpty())
+            return;
 
         String filename = Paths.get(webPath).getFileName().toString();
         Path path = Paths.get(uploadDir).resolve(filename);
 
         try {
             Files.deleteIfExists(path);
-        } catch (IOException ignored) {}
+        } catch (IOException ignored) {
+        }
     }
 
     public Page<Book> search(String q, int page, int size) {
-        if (size <= 0) size = 10;
-        if (page < 0) page = 0;
+        if (size <= 0)
+            size = 10;
+        if (page < 0)
+            page = 0;
 
         Pageable pageable = PageRequest.of(page, size, Sort.by(Sort.Direction.DESC, "addedDate"));
         if (q == null || q.trim().isEmpty()) {
@@ -284,6 +283,17 @@ public class BookService {
         return bookRepository.search(q.trim(), pageable);
     }
 
+    public List<Book> getCurrentUserLikedBooksAll() {
+        Authentication auth = SecurityContextHolder.getContext().getAuthentication();
+        if (auth == null || !auth.isAuthenticated()) {
+            throw new RuntimeException("User is not authenticated");
+        }
+        String email = auth.getName();
 
+        User user = userRepo.findByEmail(email)
+                .orElseThrow(() -> new RuntimeException("User not found with email: " + email));
+
+        return bookRepository.findAllLikedBooksByUserId(user.getId());
+    }
 
 }
