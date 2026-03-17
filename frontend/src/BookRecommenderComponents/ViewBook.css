@@ -234,7 +234,31 @@ button { font: inherit; }
   justify-content: flex-start;
 }
 
+.buttonBack{
+  display: inline-flex;
+  justify-content: center;
+  min-height: 38px;
+  padding: 8px 18px;
+  border-radius: 999px;
+  border: 1px solid transparent;
+  font-weight: 700;
+  cursor: pointer;
+  transition: transform 180ms ease, box-shadow 180ms ease, background 180ms ease, border-color 180ms ease, filter 160ms ease;
+ color: #ffffff;  
+  background: linear-gradient(135deg, #4F46E5, #7C3AED);
+  border: 1px solid rgba(255,255,255,0.18);
+  box-shadow:
+    0 10px 24px rgba(79, 70, 229, 0.22), 
+    0 1px 0 rgba(255,255,255,0.35) inset;  
+}
 
+.buttonBack:hover{
+  filter: brightness(1.04);
+  box-shadow:
+    0 12px 28px rgba(79, 70, 229, 0.28),
+    0 1px 0 rgba(255,255,255,0.45) inset;
+  transform: translateY(-1px);
+}
 .vb-btn{
   display: inline-flex;
   align-items: center;
@@ -246,7 +270,9 @@ button { font: inherit; }
   font-weight: 700;
   cursor: pointer;
   transition: transform 180ms ease, box-shadow 180ms ease, background 180ms ease, border-color 180ms ease, filter 160ms ease;
+
 }
+
 .vb-btn:focus-visible{
   outline: none;
   box-shadow:
@@ -280,7 +306,7 @@ button { font: inherit; }
   transform: translateY(-2px);
 }
 
-/* DELETE – red gradient, narrower width */
+
 .vb-btn--delete{
   color: #ffffff;
   background: linear-gradient(135deg, var(--danger-1), var(--danger-2));

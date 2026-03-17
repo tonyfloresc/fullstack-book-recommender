@@ -88,7 +88,7 @@ export default function Auth() {
           {/* IMAGE */}
           <div className="hidden md:block md:w-1/2 h-[520px]">
             <img
-              src="https://images.unsplash.com/photo-1522202176988-66273c2fd55f"
+              src="9686646.jpg"
               className="w-full h-full object-cover"
             />
           </div>

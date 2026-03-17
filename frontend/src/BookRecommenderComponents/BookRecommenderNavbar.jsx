@@ -80,8 +80,7 @@ export default function BookRecommenderNavBar() {
         <nav className="topbar-nav">
           <a href="/home">Home</a>
           <a href="/viewall">Library</a>
-          {role === "USER" && (
-          <a href="/home#contact">Contact</a>)}
+          <a href="/home#contact">Contact</a>
         </nav>
 
         <div className="topbar-actions">
