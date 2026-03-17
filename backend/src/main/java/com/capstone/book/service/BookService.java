@@ -138,6 +138,14 @@ public class BookService {
         return bookRepository.findAllByOrderByAddedDateDesc();
     }
 
+    public List<Book> getTop15MostLiked() {
+        return bookRepository.findTop15MostLikedBooks();
+    }
+
+    public List<Book> getTop15Recent() {
+        return bookRepository.findTop15RecentBooks();
+    }
+
 
     public Page<Book> getBooksPagedRecentFirst(int page, int size) {
         if (size <= 0) size = 5; // default: 10

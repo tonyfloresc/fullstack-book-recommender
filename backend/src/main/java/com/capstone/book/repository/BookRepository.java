@@ -26,4 +26,10 @@ public interface BookRepository extends JpaRepository<Book, Integer> {
 
     boolean existsByTitleIgnoreCase(String title);
     List<Book> findAllByOrderByAddedDateDesc();
+
+    @Query("SELECT b FROM Book b WHERE size(b.likes) > 0 ORDER BY size(b.likes) DESC LIMIT 15")
+    List<Book> findTop15MostLikedBooks();
+
+    @Query("SELECT b FROM Book b ORDER BY b.addedDate DESC LIMIT 15")
+    List<Book> findTop15RecentBooks();
 }

@@ -40,7 +40,7 @@ public class AuthController {
             return ResponseEntity.status(HttpStatus.CONFLICT).body("username already exists");
         }
         User user = userService.register(request);
-        String token = jwtUtil.generateToken(user.getEmail(), user.getRoles());
+        String token = jwtUtil.generateToken(user.getEmail(), user.getRoles(), user.getId());
         return ResponseEntity.ok(new AuthResponse(token));
     }
 
@@ -49,7 +49,8 @@ public class AuthController {
         Authentication authentication = authenticationManager.authenticate(
                 new UsernamePasswordAuthenticationToken(request.getEmail(), request.getPassword())
         );
-        String token = jwtUtil.generateToken(authentication.getName(),userService.findByEmail(request.getEmail()).getRoles());
+        User user = userService.findByEmail(request.getEmail());
+        String token = jwtUtil.generateToken(authentication.getName(), user.getRoles(), user.getId());
         return ResponseEntity.ok(new AuthResponse(token));
     }
 }
