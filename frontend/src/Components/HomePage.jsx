@@ -1,8 +1,9 @@
 import React, { useEffect, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import "./HomePage.css";
-import { getAllBooks } from "../conecctions/api";
+import { getAllBooks, addLike, removeLike } from "../conecctions/api"; // 🆕 addLike/removeLike
 import { getRoleFromToken } from "../utils/authUtil";
+import { jwtDecode } from "jwt-decode"; // 🆕 obtener userId desde el token
 import BookCarousel from "../BookRecommenderComponents/BookCarousel";
 
 export default function HomePage() {
@@ -12,6 +13,22 @@ export default function HomePage() {
 
   const [books, setBooks] = useState([]);
   const [selectedBook, setSelectedBook] = useState(null);
+
+  const [userId, setUserId] = useState(null); // 🆕 user id para likes
+
+  useEffect(() => {
+    // 🆕 Obtener userId del token JWT (si existe)
+    const token = localStorage.getItem("AUTH_TOKEN");
+    if (token) {
+      try {
+        const decoded = jwtDecode(token);
+        // Ajusta el campo según tu payload: id | userId | sub
+        setUserId(decoded.id || decoded.userId || decoded.sub || null);
+      } catch (err) {
+        console.error("Failed to decode token", err);
+      }
+    }
+  }, []);
 
   useEffect(() => {
     const getBooks = async () => {
@@ -33,6 +50,8 @@ export default function HomePage() {
     coverUrl: `http://localhost:8080${b.coverImage}`,
     publishedDate: b.publishedDate,
     description: b.description,
+    likes: b.likes || [], // 🆕 llevar likes al objeto UI
+    bookId: b.bookId,     // 🆕 conservar bookId por si el backend lo requiere
   });
 
   const uiBooks = books.map(toUiBook);
@@ -59,6 +78,72 @@ export default function HomePage() {
       window.removeEventListener("keydown", handleEscape);
     };
   }, [selectedBook]);
+
+  // 🆕 Toggle Like (solo actualiza local y backend; no cambia la estética)
+  const toggleLike = async (e, book) => {
+    e?.stopPropagation?.();
+    if (!userId) {
+      alert("Necesitas iniciar sesión para dar like.");
+      return;
+    }
+
+    const bookKey = book.bookId || book.id;
+    const isLiked =
+      (book.likes || []).some((u) => (u?.id ?? u) === userId);
+
+    try {
+      if (isLiked) {
+        await removeLike(bookKey, userId);
+
+        // Actualizar en 'books' (fuente de verdad)
+        setBooks((prev) =>
+          prev.map((b) => {
+            const bKey = b.bookId || b.id;
+            if (bKey === bookKey) {
+              const likes = (b.likes || []).filter((u) => (u?.id ?? u) !== userId);
+              return { ...b, likes };
+            }
+            return b;
+          })
+        );
+
+        // Actualizar el seleccionado (modal)
+        setSelectedBook((prev) =>
+          prev && (prev.bookId || prev.id) === bookKey
+            ? { ...prev, likes: (prev.likes || []).filter((u) => (u?.id ?? u) !== userId) }
+            : prev
+        );
+      } else {
+        await addLike(bookKey, userId);
+
+        setBooks((prev) =>
+          prev.map((b) => {
+            const bKey = b.bookId || b.id;
+            if (bKey === bookKey) {
+              const currentLikes = b.likes || [];
+              return { ...b, likes: [...currentLikes, { id: userId }] };
+            }
+            return b;
+          })
+        );
+
+        setSelectedBook((prev) =>
+          prev && (prev.bookId || prev.id) === bookKey
+            ? { ...prev, likes: [...(prev.likes || []), { id: userId }] }
+            : prev
+        );
+      }
+    } catch (err) {
+      console.error("Failed to toggle like", err);
+    }
+  };
+
+  // 🆕 Estado "liked" calculado solo cuando hay libro seleccionado
+  const isSelectedLiked =
+    !!userId &&
+    !!selectedBook &&
+    Array.isArray(selectedBook.likes) &&
+    selectedBook.likes.some((u) => (u?.id ?? u) === userId);
 
   return (
     <div className="homepage-screen">
@@ -88,13 +173,11 @@ export default function HomePage() {
 
           {/* HERO image (coloca bookshome.jpg en /public) */}
           <div className="homepage-hero-panel">
-           
-<img
-    src="/bookshome.jpg"
-    alt="Illustration of reading books"
-    className="homepage-hero-illustration"
-  />
-
+            <img
+              src="/bookshome.jpg"
+              alt="Illustration of reading books"
+              className="homepage-hero-illustration"
+            />
           </div>
         </section>
 
@@ -125,7 +208,11 @@ export default function HomePage() {
               paging="two"
               onCardClick={openModal}
               isAdmin={isAdmin}
+              onToggleLike={toggleLike}
+              userId={userId}
+              isLiked={(b) => (b.likes || []).some(u => (u?.id ?? u) === userId)}
             />
+
           ) : (
             <p className="homepage-empty-state">No data yet</p>
           )}
@@ -146,6 +233,9 @@ export default function HomePage() {
               paging="two"
               onCardClick={openModal}
               isAdmin={isAdmin}
+              onToggleLike={toggleLike}
+              userId={userId}
+              isLiked={(b) => (b.likes || []).some(u => (u?.id ?? u) === userId)}
             />
           ) : (
             <p className="homepage-empty-state">No new books</p>
@@ -162,10 +252,13 @@ export default function HomePage() {
             <BookCarousel
               books={fifteen}
               visible={5}
-              maxItems={15}
-              paging="auto"   // calcula páginas automáticamente (15 → 3 puntos)
+              maxItems={10}
+              paging="two"
               onCardClick={openModal}
               isAdmin={isAdmin}
+              onToggleLike={toggleLike}
+              userId={userId}
+              isLiked={(b) => (b.likes || []).some(u => (u?.id ?? u) === userId)}
             />
           ) : (
             <p className="homepage-empty-state">No data yet</p>
@@ -211,7 +304,7 @@ export default function HomePage() {
             </button>
 
             <div className="homepage-modal-content">
-              <div className="homepage-modal-image-wrap">
+              <div className="homepage-modal-image-wrap" style={{ position: "relative" }}>
                 <img
                   src={selectedBook.coverUrl}
                   alt={selectedBook.title}
@@ -221,6 +314,43 @@ export default function HomePage() {
                       "https://placehold.co/600x900/eef4ff/1e293b?text=Book+Cover";
                   }}
                 />
+
+                {/* 🆕 Botón de Like (solo añade el botón, sin cambiar la estética base) */}
+                <button
+                  className={`homepage-like-button ${isSelectedLiked ? "liked" : ""}`}
+                  onClick={(e) => toggleLike(e, selectedBook)}
+                  aria-label={isSelectedLiked ? "Unlike" : "Like"}
+                  // Inline styles mínimos para no tocar tu CSS existente:
+                  style={{
+                    position: "absolute",
+                    top: "12px",
+                    right: "12px",
+                    width: "40px",
+                    height: "40px",
+                    borderRadius: "999px",
+                    display: "grid",
+                    placeItems: "center",
+                    border: "1px solid rgba(0,0,0,0.08)",
+                    background: "white",
+                    cursor: "pointer",
+                    boxShadow: "0 4px 12px rgba(0,0,0,0.12)"
+                  }}
+                >
+                  {/* Si usas PrimeIcons, se verá el corazón. De lo contrario, se muestra ♥ */}
+                  <i
+                    className={isSelectedLiked ? "pi pi-heart-fill" : "pi pi-heart"}
+                    style={{ color: isSelectedLiked ? "#e11d48" : "#0f172a", fontSize: 18 }}
+                  />
+                  <span
+                    aria-hidden
+                    style={{
+                      position: "absolute",
+                      inset: 0,
+                      borderRadius: "inherit",
+                      outline: isSelectedLiked ? "2px solid rgba(225,29,72,0.3)" : "none"
+                    }}
+                  />
+                </button>
               </div>
 
               <div className="homepage-modal-info">

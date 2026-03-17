@@ -92,6 +92,17 @@ export default function BookRecommenderNavBar() {
           {role === "ADMIN" && (
             <>
               <NavLink
+                to="/library"
+                className={({ isActive }) =>
+                  isActive
+                    ? "nav-action secondary-action active-action"
+                    : "nav-action secondary-action"
+                }
+              >
+                Libraries
+              </NavLink>
+
+              <NavLink
                 to="/viewbook"
                 className={({ isActive }) =>
                   isActive

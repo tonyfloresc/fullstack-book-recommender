@@ -2,8 +2,10 @@ import { useEffect, useState } from "react";
 import { useForm } from "react-hook-form";
 import { useNavigate, useParams } from "react-router-dom";
 import { Dialog, DialogPanel, DialogTitle } from "@headlessui/react";
+import { MultiSelect } from 'primereact/multiselect';
 import axios from "axios";
- 
+import { getAllLibraries } from "../conecctions/api";
+
 const API_URL = import.meta.env.VITE_API_URL;
 const BACKEND_ORIGIN = API_URL?.replace(/\/api$/, "") || "http://localhost:8080";
  
@@ -41,7 +43,8 @@ export default function BookForm() {
   const [dialogMessage, setDialogMessage] = useState("");
   const [currentImage, setCurrentImage] = useState("");
   const [loadingBook, setLoadingBook] = useState(false);
- 
+  const [availableLibraries, setAvailableLibraries] = useState([]);
+
   const navigate = useNavigate();
   const params = useParams();
  
@@ -59,10 +62,27 @@ export default function BookForm() {
       genre: "",
       description: "",
       image: null,
+      hasLibraries: false,
+      selectedLibraries: [],
     },
   });
- 
+
   const watchedImage = watch("image");
+  const watchHasLibraries = watch("hasLibraries");
+
+  useEffect(() => {
+    // Load libraries
+    const loadLibraries = async () => {
+      try {
+        const libs = await getAllLibraries();
+        const arr = Array.isArray(libs) ? libs : (Array.isArray(libs?.content) ? libs.content : []);
+        setAvailableLibraries(arr);
+      } catch (err) {
+        console.error("Failed to fetch libraries", err);
+      }
+    };
+    loadLibraries();
+  }, []);
  
   useEffect(() => {
     const editMode = Boolean(params.id);
@@ -84,6 +104,8 @@ export default function BookForm() {
           genre: book.genre || "",
           description: book.description || "",
           image: null,
+          hasLibraries: book.libraries && book.libraries.length > 0,
+          selectedLibraries: book.libraries ? book.libraries.map(lib => lib.id) : [],
         });
  
         setCurrentImage(buildImageUrl(book.coverImage));
@@ -119,7 +141,16 @@ export default function BookForm() {
       if (data.image && data.image.length > 0) {
         formData.append("coverImage", data.image[0]);
       }
- 
+      
+      if (data.hasLibraries && data.selectedLibraries && data.selectedLibraries.length > 0) {
+          data.selectedLibraries.forEach(libId => {
+              formData.append("libraryIds", libId);
+          });
+      } else {
+          // Send an empty value so backend knows to clear the list if we unchecked it
+          formData.append("libraryIds", "");
+      }
+
       if (isEdit) {
         await axios.put(`${API_URL}/books/${params.id}`, formData, getAuthConfig());
         setDialogMessage("Book updated successfully!");
@@ -328,7 +359,39 @@ export default function BookForm() {
                 </div>
               )}
             </div>
- 
+            
+            <div className="flex flex-col gap-y-5 mb-5">
+              <div className="flex items-center gap-2">
+                <input
+                  type="checkbox"
+                  id="hasLibraries"
+                  {...register("hasLibraries")}
+                  className="w-4 h-4 cursor-pointer"
+                />
+                <label htmlFor="hasLibraries" className="cursor-pointer">
+                  Has libraries?
+                </label>
+              </div>
+
+              {watchHasLibraries && (
+                <div className="flex flex-col gap-y-2">
+                  <label htmlFor="selectedLibraries">Select Libraries</label>
+                  <MultiSelect
+                    id="selectedLibraries"
+                    value={watch("selectedLibraries")}
+                    onChange={(e) => reset({ ...watch(), selectedLibraries: e.value })}
+                    options={availableLibraries}
+                    optionLabel="name"
+                    optionValue="id"
+                    placeholder="Search and Select Libraries"
+                    filter
+                    className="w-full border border-gray-300 rounded-md xl:py-1.5 md:py-0 pl-2"
+                    display="chip"
+                  />
+                </div>
+              )}
+            </div>
+
             <input
               type="submit"
               value={isSubmitting ? "Saving..." : isEdit ? "Update Book" : "Add Book"}
