@@ -44,6 +44,8 @@
 .homepage-contact-section {
   width: min(1200px, 100%);
   margin: 0 auto 32px;
+  
+  
 }
 
 .homepage-hero-section {
@@ -708,8 +710,6 @@ display: block;
   }
 
   .homepage-hero-copy,
-  .homepage-feature-card,
-  .homepage-module-tile,
   .homepage-contact-card,
   .homepage-hero-panel,
   .homepage-book-modal {

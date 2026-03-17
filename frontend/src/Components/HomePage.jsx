@@ -320,9 +320,18 @@ export default function HomePage() {
 
         {/* ===== NEW BOOKS ===== */}
         <section id="new-books" className="homepage-inventory-section">
-          <div className="homepage-section-heading">
+          <div className="homepage-section-heading homepage-inventory-heading">
             <p className="homepage-section-kicker">LATEST</p>
             <h2 className="homepage-section-title">New Books</h2>
+            {!isAdmin && (
+              <button
+                type="button"
+                className="homepage-inventory-link"
+                onClick={() => navigate("/viewall")}//VIEW NEW BOOKS*****
+              >
+                View All
+              </button>
+            )}
           </div>
 
           {loading.recent ? (
@@ -348,9 +357,18 @@ export default function HomePage() {
 
         {/* ===== MY LIKES (derived) ===== */}
         <section id="my-likes" className="homepage-inventory-section">
-          <div className="homepage-section-heading">
+          <div className="homepage-section-heading homepage-inventory-heading">
             <p className="homepage-section-kicker">LIKES</p>
             <h2 className="homepage-section-title">My Likes</h2>
+            {!isAdmin && (
+              <button
+                type="button"
+                className="homepage-inventory-link"
+                onClick={() => navigate("/viewall")}//VIEW LIKES****
+              >
+                View All
+              </button>
+            )}
           </div>
 
           {!userId ? (
@@ -374,9 +392,20 @@ export default function HomePage() {
 
         {/* ===== ALL ===== */}
         <section id="all" className="homepage-inventory-section">
-          <h2 className="homepage-section-title" style={{ margin: "18px 0 12px" }}>
-            Explore new stories!
-          </h2>
+           <div className="homepage-section-heading homepage-inventory-heading">
+             <h2 className="homepage-section-title" style={{ margin: "18px 0 12px" }}>
+              Explore new stories!
+              </h2>
+              {!isAdmin && (
+              <button
+                type="button"
+                className="homepage-inventory-link"
+                onClick={() => navigate("/viewall")}//VIEW ALL****
+              >
+                View All
+              </button>
+             )}
+           </div>
 
           {loading.all ? (
             <p className="homepage-empty-state">Loading…</p>

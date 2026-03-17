@@ -136,6 +136,15 @@ export default function ViewBook() {
 
   return (
     <div className="vb-wrap">
+      <div className="buttonB">
+      <button
+                type="button"
+                className="buttonBack"
+                onClick={() => navigate("/viewall")}//PONER RUTA PARA BACK****
+              >
+                Back
+              </button>
+      </div>
       <h1 className="vb-title">Books List</h1>
 
       
