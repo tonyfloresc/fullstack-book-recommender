@@ -76,7 +76,7 @@ export default function ViewBook() {
           publishedDate: r.publishedDate ?? r.published_date ?? '',
           genre: r.genre,
           description: r.description ?? '',
-          availableLibraries: r.availableLibraries ?? r.available_libraries ?? '',
+          availableLibraries: (r.libraries && r.libraries.length > 0) ? r.libraries.map(l => l.name).join(", ") : "None",
           coverImage: r.coverImage ?? r.cover_url ?? r.cover ?? null,
         }));
 

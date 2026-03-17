@@ -566,3 +566,93 @@
     grid-template-columns: 1fr;
   }
 }
+
+/* --- New Carousel Styles --- */
+
+.homepage-carousels-wrapper {
+  display: flex;
+  flex-direction: column;
+  gap: 40px;
+}
+
+.homepage-carousel-container {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.homepage-carousel-title {
+  margin: 0;
+  font-size: 1.5rem;
+  color: #13243f;
+  border-bottom: 2px solid rgba(79, 124, 255, 0.2);
+  padding-bottom: 8px;
+  display: inline-block;
+}
+
+.carousel-scroll {
+  display: flex !important;
+  flex-wrap: nowrap;
+  overflow-x: auto;
+  gap: 20px;
+  padding-bottom: 16px;
+  scrollbar-width: thin;
+  scrollbar-color: rgba(79, 124, 255, 0.4) transparent;
+}
+
+.carousel-scroll::-webkit-scrollbar {
+  height: 8px;
+}
+
+.carousel-scroll::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+.carousel-scroll::-webkit-scrollbar-thumb {
+  background-color: rgba(79, 124, 255, 0.4);
+  border-radius: 999px;
+}
+
+.carousel-scroll .homepage-book-card {
+  flex: 0 0 clamp(240px, 20vw, 280px); /* Fixed width for cards inside the carousel */
+}
+
+/* --- Like Button Styles --- */
+
+.homepage-book-cover-wrap {
+  position: relative;
+}
+
+.homepage-like-button {
+  position: absolute;
+  top: 12px;
+  right: 12px;
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.85);
+  backdrop-filter: blur(4px);
+  border: 1px solid rgba(255, 255, 255, 0.5);
+  color: #000000; /* Black outline */
+  display: grid;
+  place-items: center;
+  font-size: 1.1rem;
+  cursor: pointer;
+  transition: all 0.2s ease;
+  z-index: 10;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+}
+
+.homepage-like-button:hover {
+  transform: scale(1.1);
+  color: #ef4444; /* Red hint on hover */
+}
+
+.homepage-like-button.liked {
+  color: #ef4444; /* Solid red when liked */
+  background: #ffffff;
+}
+
+.homepage-like-button i {
+  margin-top: 2px;
+}

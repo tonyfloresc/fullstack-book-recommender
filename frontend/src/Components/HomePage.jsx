@@ -1,11 +1,32 @@
-import React, { useEffect, useState } from "react";
+import React, { useEffect, useState, useRef } from "react";
 import { Link } from "react-router-dom";
 import "./HomePage.css";
-import { getAllBooks } from "../conecctions/api";
+import { getAllBooks, addLike, removeLike, getMostLikedBooks, getRecentBooksLimited } from "../conecctions/api";
+import { jwtDecode } from "jwt-decode";
 
 export default function HomePage() {
   const [selectedBook, setSelectedBook] = useState(null);
   const [books, setBooks] = useState([]);
+  const [userId, setUserId] = useState(null);
+
+  // Derived Book Lists
+  const [recentBooks, setRecentBooks] = useState([]);
+  const [mostLikedBooks, setMostLikedBooks] = useState([]);
+  const [yourLikedBooks, setYourLikedBooks] = useState([]);
+  const [libraryBooks, setLibraryBooks] = useState([]);
+
+  useEffect(() => {
+    // Get user id from token
+    const token = localStorage.getItem("AUTH_TOKEN");
+    if (token) {
+      try {
+        const decoded = jwtDecode(token);
+        setUserId(decoded.id); // Assuming token payload has user ID in 'id' or similarly accessible. Adjust if your token payload is different.
+      } catch (err) {
+        console.error("Failed to decode token", err);
+      }
+    }
+  }, []);
 
   const openModal = (book) => {
     setSelectedBook(book);
@@ -15,20 +36,151 @@ export default function HomePage() {
     setSelectedBook(null);
   };
 
-  useEffect(() => {
-    const getBooks = async () => {
-      try {
-        const response = await getAllBooks();
-        if (response != null) {
-          setBooks(response);
-        }
-      } catch (error) {
-        console.log(error);
-      }
-    };
+  const fetchAllData = async () => {
+    try {
+      const [allBooksRes, mostLikedRes, recentRes] = await Promise.all([
+        getAllBooks(),
+        getMostLikedBooks(),
+        getRecentBooksLimited()
+      ]);
 
-    getBooks();
+      if (allBooksRes) {
+        const fetchedBooks = Array.isArray(allBooksRes) ? allBooksRes : (allBooksRes.content || []);
+        setBooks(fetchedBooks);
+      }
+      if (mostLikedRes) {
+        setMostLikedBooks(Array.isArray(mostLikedRes) ? mostLikedRes : []);
+      }
+      if (recentRes) {
+        setRecentBooks(Array.isArray(recentRes) ? recentRes : []);
+      }
+    } catch (error) {
+      console.error("Failed to fetch books", error);
+    }
+  };
+
+  useEffect(() => {
+    fetchAllData();
   }, []);
+
+  const toggleLike = async (e, book) => {
+    e.stopPropagation(); 
+    if (!userId) {
+      alert("You need to login to like a book.");
+      return;
+    }
+
+    const isLiked = book.likes && book.likes.some(u => u.id === userId || u === userId);
+
+    try {
+      if (isLiked) {
+         await removeLike(book.bookId || book.id, userId);
+         // update local state across all lists so UI syncs
+         const updateFn = (prev) => prev.map(b => {
+           if ((b.bookId || b.id) === (book.bookId || book.id)) {
+             return { ...b, likes: b.likes.filter(u => u.id !== userId && u !== userId) };
+           }
+           return b;
+         });
+         setBooks(updateFn);
+         setMostLikedBooks(updateFn);
+         setRecentBooks(updateFn);
+         setSelectedBook(prev => prev && (prev.bookId || prev.id) === (book.bookId || book.id) ? { ...prev, likes: prev.likes.filter(u => u.id !== userId && u !== userId) } : prev);
+      } else {
+         await addLike(book.bookId || book.id, userId);
+         // update local state across all lists so UI syncs
+         const updateFn = (prev) => prev.map(b => {
+           if ((b.bookId || b.id) === (book.bookId || book.id)) {
+              const currentLikes = b.likes || [];
+              return { ...b, likes: [...currentLikes, { id: userId }] };
+           }
+           return b;
+         });
+         setBooks(updateFn);
+         setMostLikedBooks(updateFn);
+         setRecentBooks(updateFn);
+         setSelectedBook(prev => prev && (prev.bookId || prev.id) === (book.bookId || book.id) ? { ...prev, likes: [...(prev.likes || []), { id: userId }] } : prev);
+      }
+
+      await fetchAllData();
+    } catch (err) {
+      console.error("Failed to toggle like", err);
+    }
+  };
+
+  const scrollCarousel = (id, direction) => {
+    const container = document.getElementById(id);
+    if (container) {
+      const scrollAmount = 300;
+      container.scrollBy({ left: direction === 'left' ? -scrollAmount : scrollAmount, behavior: 'smooth' });
+    }
+  };
+
+  const renderCarousel = (title, items, id) => (
+    <div className="homepage-carousel-container">
+      <div className="homepage-carousel-header">
+         <h3 className="homepage-carousel-title">{title}</h3>
+         <Link to="/viewbook" className="homepage-carousel-see-all">See all</Link>
+      </div>
+      {items.length > 0 ? (
+        <div className="homepage-carousel-wrapper" style={{position: 'relative'}}>
+          <button className="carousel-nav-btn left" onClick={() => scrollCarousel(id, 'left')} aria-label="Scroll left">
+            <i className="pi pi-chevron-left" />
+          </button>
+          
+          <div className="homepage-book-grid carousel-scroll" id={id}>
+            {items.map((book) => {
+              const isLiked = userId && book.likes && book.likes.some(u => u.id === userId || u === userId);
+              
+              return (
+                <button
+                  key={book.bookId}
+                  type="button"
+                  className="homepage-book-card"
+                  onClick={() => openModal(book)}
+                >
+                  <div className="homepage-book-cover-wrap">
+                    <img
+                      src={`http://localhost:8080${book.coverImage}`}
+                      alt={book.title}
+                      className="homepage-book-cover"
+                      onError={(event) => {
+                        event.currentTarget.src =
+                          "https://placehold.co/600x900/eef4ff/1e293b?text=Book+Cover";
+                      }}
+                    />
+                    <button 
+                      className={`homepage-like-button ${isLiked ? 'liked' : ''}`}
+                      onClick={(e) => toggleLike(e, book)}
+                      aria-label={isLiked ? "Unlike" : "Like"}
+                    >
+                      <i className={isLiked ? "pi pi-heart-fill" : "pi pi-heart"}></i>
+                    </button>
+                  </div>
+
+                  <div className="homepage-book-info">
+                    <p className="homepage-book-genre">{book.genre}</p>
+                    <h3 className="homepage-book-title">{book.title}</h3>
+                    <p className="homepage-book-author">{book.author}</p>
+
+                    <div className="homepage-book-meta">
+                      <span>{book.publishedDate || "No date"}</span>
+                    </div>
+                  </div>
+                </button>
+              );
+            })}
+          </div>
+          
+          <button className="carousel-nav-btn right" onClick={() => scrollCarousel(id, 'right')} aria-label="Scroll right">
+            <i className="pi pi-chevron-right" />
+          </button>
+        </div>
+      ) : (
+        <p className="homepage-empty-state">No books in this category.</p>
+      )}
+    </div>
+  );
 
   useEffect(() => {
     const handleEscape = (event) => {
@@ -148,56 +300,19 @@ export default function HomePage() {
         <section id="inventory" className="homepage-inventory-section">
           <div className="homepage-section-heading homepage-inventory-heading">
             <div>
-              <p className="homepage-section-kicker">LIBRARY PREVIEW</p>
+              <p className="homepage-section-kicker">CURATED COLLECTIONS</p>
               <h2 className="homepage-section-title">
-                Featured books currently in the collection.
+                Explore books tailored to your preferences.
               </h2>
             </div>
-
-            <Link to="/viewbook" className="homepage-inventory-link">
-              View Full Inventory
-            </Link>
           </div>
 
-          <div className="homepage-book-grid">
-            {books.length !== 0 ? (
-              <>
-                {books.map((book) => (
-                  <button
-                    key={book.bookId}
-                    type="button"
-                    className="homepage-book-card"
-                    onClick={() => openModal(book)}
-                  >
-                    <div className="homepage-book-cover-wrap">
-                      <img
-                        src={`http://localhost:8080${book.coverImage}`}
-                        alt={book.title}
-                        className="homepage-book-cover"
-                        onError={(event) => {
-                          event.currentTarget.src =
-                            "https://placehold.co/600x900/eef4ff/1e293b?text=Book+Cover";
-                        }}
-                      />
-                    </div>
-
-                    <div className="homepage-book-info">
-                      <p className="homepage-book-genre">{book.genre}</p>
-                      <h3 className="homepage-book-title">{book.title}</h3>
-                      <p className="homepage-book-author">{book.author}</p>
-
-                      <div className="homepage-book-meta">
-                        <span>{book.publishedDate || "No date"}</span>
-                        <span>Book #{book.bookId}</span>
-                      </div>
-                    </div>
-                  </button>
-                ))}
-              </>
-            ) : (
-              <p className="homepage-empty-state">No hay datos</p>
-            )}
+          <div className="homepage-carousels-wrapper">
+             {renderCarousel("Discover (All Books)", books, "carousel-all")}
+             {renderCarousel("Most Liked", mostLikedBooks, "carousel-liked")}
+             {renderCarousel("Recently Added", recentBooks, "carousel-recent")}
           </div>
+
         </section>
 
         <section id="features" className="homepage-features-section">
@@ -329,6 +444,13 @@ export default function HomePage() {
                         "https://placehold.co/600x900/eef4ff/1e293b?text=Book+Cover";
                     }}
                   />
+                  <button 
+                    className={`homepage-like-button ${selectedBook.likes && selectedBook.likes.some(u => u.id === userId || u === userId) ? 'liked' : ''}`}
+                    onClick={(e) => toggleLike(e, selectedBook)}
+                    aria-label={selectedBook.likes && selectedBook.likes.some(u => u.id === userId || u === userId) ? "Unlike" : "Like"}
+                  >
+                    <i className={selectedBook.likes && selectedBook.likes.some(u => u.id === userId || u === userId) ? "pi pi-heart-fill" : "pi pi-heart"}></i>
+                  </button>
                 </div>
 
                 <div className="homepage-modal-info">
