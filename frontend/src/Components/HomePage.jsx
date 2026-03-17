@@ -1,47 +1,59 @@
 import React, { useEffect, useState } from "react";
-import { Link } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
 import "./HomePage.css";
 import { getAllBooks } from "../conecctions/api";
+import { getRoleFromToken } from "../utils/authUtil";
+import BookCarousel from "../BookRecommenderComponents/BookCarousel";
 
 export default function HomePage() {
-  const [selectedBook, setSelectedBook] = useState(null);
+  const role = getRoleFromToken();
+  const isAdmin = role === "ADMIN";
+  const navigate = useNavigate();
+
   const [books, setBooks] = useState([]);
-
-  const openModal = (book) => {
-    setSelectedBook(book);
-  };
-
-  const closeModal = () => {
-    setSelectedBook(null);
-  };
+  const [selectedBook, setSelectedBook] = useState(null);
 
   useEffect(() => {
     const getBooks = async () => {
       try {
         const response = await getAllBooks();
-        if (response != null) {
-          setBooks(response);
-        }
+        if (response != null) setBooks(response);
       } catch (error) {
         console.log(error);
       }
     };
-
     getBooks();
   }, []);
 
-  useEffect(() => {
-    const handleEscape = (event) => {
-      if (event.key === "Escape") {
-        closeModal();
-      }
-    };
+  const toUiBook = (b) => ({
+    id: b.bookId,
+    title: b.title,
+    author: b.author,
+    genre: b.genre,
+    coverUrl: `http://localhost:8080${b.coverImage}`,
+    publishedDate: b.publishedDate,
+    description: b.description,
+  });
 
+  const uiBooks = books.map(toUiBook);
+
+  // Carousels data
+  const popular10 = uiBooks.slice(0, 10);
+  const new10 = uiBooks
+    .slice(10)
+    .filter((b) => !popular10.some((p) => p.id === b.id))
+    .slice(0, 10);
+  const fifteen = uiBooks.slice(0, 15);
+
+  const openModal = (book) => setSelectedBook(book);
+  const closeModal = () => setSelectedBook(null);
+
+  useEffect(() => {
+    const handleEscape = (event) => event.key === "Escape" && closeModal();
     if (selectedBook) {
       document.body.style.overflow = "hidden";
       window.addEventListener("keydown", handleEscape);
     }
-
     return () => {
       document.body.style.overflow = "auto";
       window.removeEventListener("keydown", handleEscape);
@@ -51,315 +63,193 @@ export default function HomePage() {
   return (
     <div className="homepage-screen">
       <div className="homepage-content">
+        {/* ===== HERO ===== */}
         <section id="hero" className="homepage-hero-section">
           <div className="homepage-hero-copy">
-            <p className="homepage-hero-kicker">CURATE STORIES WITH STYLE</p>
+            <p className="homepage-hero-kicker">Read today, imagine forever.</p>
             <h1 className="homepage-hero-title">
-              Turn book recommendations into an elegant digital experience.
+             Book recommendations <span className="muted">made with care</span>.
             </h1>
             <p className="homepage-hero-text">
-              Book Finder helps BookRecommenders create, manage and present book
-              collections with a polished interface that feels premium from the
-              very first second.
+              Here, stories become worlds you can return to whenever you need to escape, reflect, or dream.
             </p>
 
-            <div className="homepage-hero-actions">
-              <Link className="homepage-primary-btn" to="/newbook">
-                Add a Book
-              </Link>
-              <Link className="homepage-secondary-btn" to="/viewbook">
-                View Collection
-              </Link>
-            </div>
-          </div>
-
-          <div className="homepage-hero-panel">
-            <div className="homepage-open-book-layout">
-              <div className="homepage-book-half homepage-book-half-left">
-                <p className="homepage-mini-heading">ABOUT THE PLATFORM</p>
-                <h3 className="homepage-panel-title">
-                  Personalized recommendations, elevated presentation.
-                </h3>
-                <p className="homepage-panel-text">
-                  Build reading journeys, highlight genres, and create a curated
-                  space where every book feels intentionally selected.
-                </p>
-
-                <div className="homepage-quote-box">
-                  <span className="homepage-quote-mark">“</span>
-                  <p className="homepage-quote-text">
-                    A memorable interface makes every recommendation feel more
-                    valuable.
-                  </p>
-                </div>
+            {isAdmin && (
+              <div className="homepage-hero-actions">
+                <Link className="homepage-primary-btn" to="/newbook">
+                  Add a Book
+                </Link>
+                <Link className="homepage-secondary-btn" to="/viewbook">
+                  View Collection
+                </Link>
               </div>
-
-              <div className="homepage-book-half homepage-book-half-right">
-                <p className="homepage-mini-heading">QUICK ACCESS</p>
-
-                <div className="homepage-menu-cards">
-                  <Link to="/newbook" className="homepage-menu-card">
-                    <span className="homepage-menu-card-number">01</span>
-                    <div>
-                      <h4 className="homepage-menu-card-title">Add Book</h4>
-                      <p className="homepage-menu-card-text">
-                        Create a new recommendation entry.
-                      </p>
-                    </div>
-                  </Link>
-
-                  <Link to="/viewbook" className="homepage-menu-card">
-                    <span className="homepage-menu-card-number">02</span>
-                    <div>
-                      <h4 className="homepage-menu-card-title">View Books</h4>
-                      <p className="homepage-menu-card-text">
-                        Browse your full curated library.
-                      </p>
-                    </div>
-                  </Link>
-
-                  <a href="/home#features" className="homepage-menu-card">
-                    <span className="homepage-menu-card-number">03</span>
-                    <div>
-                      <h4 className="homepage-menu-card-title">
-                        Platform Features
-                      </h4>
-                      <p className="homepage-menu-card-text">
-                        Explore what makes the app stand out.
-                      </p>
-                    </div>
-                  </a>
-
-                  <a href="/home#contact" className="homepage-menu-card">
-                    <span className="homepage-menu-card-number">04</span>
-                    <div>
-                      <h4 className="homepage-menu-card-title">Contact</h4>
-                      <p className="homepage-menu-card-text">
-                        Connect for collaboration and support.
-                      </p>
-                    </div>
-                  </a>
-                </div>
-              </div>
-            </div>
-          </div>
-        </section>
-
-        <section id="inventory" className="homepage-inventory-section">
-          <div className="homepage-section-heading homepage-inventory-heading">
-            <div>
-              <p className="homepage-section-kicker">LIBRARY PREVIEW</p>
-              <h2 className="homepage-section-title">
-                Featured books currently in the collection.
-              </h2>
-            </div>
-
-            <Link to="/viewbook" className="homepage-inventory-link">
-              View Full Inventory
-            </Link>
-          </div>
-
-          <div className="homepage-book-grid">
-            {books.length !== 0 ? (
-              <>
-                {books.map((book) => (
-                  <button
-                    key={book.bookId}
-                    type="button"
-                    className="homepage-book-card"
-                    onClick={() => openModal(book)}
-                  >
-                    <div className="homepage-book-cover-wrap">
-                      <img
-                        src={`http://localhost:8080${book.coverImage}`}
-                        alt={book.title}
-                        className="homepage-book-cover"
-                        onError={(event) => {
-                          event.currentTarget.src =
-                            "https://placehold.co/600x900/eef4ff/1e293b?text=Book+Cover";
-                        }}
-                      />
-                    </div>
-
-                    <div className="homepage-book-info">
-                      <p className="homepage-book-genre">{book.genre}</p>
-                      <h3 className="homepage-book-title">{book.title}</h3>
-                      <p className="homepage-book-author">{book.author}</p>
-
-                      <div className="homepage-book-meta">
-                        <span>{book.publishedDate || "No date"}</span>
-                        <span>Book #{book.bookId}</span>
-                      </div>
-                    </div>
-                  </button>
-                ))}
-              </>
-            ) : (
-              <p className="homepage-empty-state">No hay datos</p>
             )}
           </div>
-        </section>
 
-        <section id="features" className="homepage-features-section">
-          <div className="homepage-section-heading">
-            <p className="homepage-section-kicker">FEATURES</p>
-            <h2 className="homepage-section-title">
-              Designed to feel modern, editorial and purposeful.
-            </h2>
-          </div>
+          {/* HERO image (coloca bookshome.jpg en /public) */}
+          <div className="homepage-hero-panel">
+           
+<img
+    src="/bookshome.jpg"
+    alt="Illustration of reading books"
+    className="homepage-hero-illustration"
+  />
 
-          <div className="homepage-features-grid">
-            <article className="homepage-feature-card">
-              <h3 className="homepage-feature-title">Elegant Discovery</h3>
-              <p className="homepage-feature-text">
-                Present books in a visually refined layout that feels curated
-                rather than generic.
-              </p>
-            </article>
-
-            <article className="homepage-feature-card">
-              <h3 className="homepage-feature-title">Reader-Centered Curation</h3>
-              <p className="homepage-feature-text">
-                Group books around trends, interests and reading preferences
-                with clarity.
-              </p>
-            </article>
-
-            <article className="homepage-feature-card">
-              <h3 className="homepage-feature-title">Fast Navigation</h3>
-              <p className="homepage-feature-text">
-                Make key actions obvious so BookRecommenders move smoothly
-                through the platform.
-              </p>
-            </article>
-
-            <article className="homepage-feature-card">
-              <h3 className="homepage-feature-title">Premium Presentation</h3>
-              <p className="homepage-feature-text">
-                A refined visual style helps the app feel polished and memorable.
-              </p>
-            </article>
           </div>
         </section>
 
-        <section id="modules" className="homepage-modules-section">
-          <div className="homepage-section-heading">
-            <p className="homepage-section-kicker">MAIN MODULES</p>
-            <h2 className="homepage-section-title">
-              Your platform at a glance.
-            </h2>
-          </div>
-
-          <div className="homepage-modules-grid">
-            <div className="homepage-module-tile">
-              <span className="homepage-module-number">01</span>
-              <h3 className="homepage-module-title">Home</h3>
-              <p className="homepage-module-text">
-                The visual entry point that introduces the experience.
-              </p>
+        {/* ===== MOST POPULAR (first 10) ===== */}
+        <section id="popular" className="homepage-inventory-section">
+          <div className="homepage-section-heading homepage-inventory-heading">
+            <div>
+              <p className="homepage-section-kicker">POPULAR</p>
+              <h2 className="homepage-section-title">Most Popular</h2>
             </div>
-
-            <div className="homepage-module-tile">
-              <span className="homepage-module-number">02</span>
-              <h3 className="homepage-module-title">Add Book</h3>
-              <p className="homepage-module-text">
-                Create and enrich each recommendation with details and cover.
-              </p>
-            </div>
-
-            <div className="homepage-module-tile">
-              <span className="homepage-module-number">03</span>
-              <h3 className="homepage-module-title">View Books</h3>
-              <p className="homepage-module-text">
-                Display curated titles in a clean and readable interface.
-              </p>
-            </div>
-
-            <div className="homepage-module-tile">
-              <span className="homepage-module-number">04</span>
-              <h3 className="homepage-module-title">Manage Catalog</h3>
-              <p className="homepage-module-text">
-                Edit and refine the collection as trends and interests evolve.
-              </p>
-            </div>
-          </div>
-        </section>
-
-        <section id="contact" className="homepage-contact-section">
-          <div className="homepage-contact-card">
-            <p className="homepage-section-kicker">CONTACT</p>
-            <h2 className="homepage-contact-title">
-              Ready to make your capstone feel premium?
-            </h2>
-            <p className="homepage-contact-text">
-              This homepage is designed to make Book Finder feel polished,
-              editorial and modern while staying compatible with the rest of the
-              application.
-            </p>
-
-            <div className="homepage-contact-details">
-              <p>Email: example@example.com</p>
-              <p>Phone: 123-456-7890</p>
-            </div>
-          </div>
-        </section>
-
-        {selectedBook && (
-          <div className="homepage-modal-overlay" onClick={closeModal}>
-            <div
-              className="homepage-book-modal"
-              onClick={(event) => event.stopPropagation()}
-            >
+            {/* USER only: View All → /viewall */}
+            {!isAdmin && (
               <button
                 type="button"
-                className="homepage-modal-close-btn"
-                onClick={closeModal}
+                className="homepage-inventory-link"
+                onClick={() => navigate("/viewall")}
               >
-                ×
+                View All
               </button>
+            )}
+          </div>
 
-              <div className="homepage-modal-content">
-                <div className="homepage-modal-image-wrap">
-                  <img
-                    src={`http://localhost:8080${selectedBook.coverImage}`}
-                    alt={selectedBook.title}
-                    className="homepage-modal-book-cover"
-                    onError={(event) => {
-                      event.currentTarget.src =
-                        "https://placehold.co/600x900/eef4ff/1e293b?text=Book+Cover";
-                    }}
-                  />
+          {popular10.length > 0 ? (
+            <BookCarousel
+              books={popular10}
+              visible={5}
+              maxItems={10}
+              paging="two"
+              onCardClick={openModal}
+              isAdmin={isAdmin}
+            />
+          ) : (
+            <p className="homepage-empty-state">No data yet</p>
+          )}
+        </section>
+
+        {/* ===== NEW BOOKS (next 10, no overlap) ===== */}
+        <section id="new-books" className="homepage-inventory-section">
+          <div className="homepage-section-heading">
+            <p className="homepage-section-kicker">LATEST</p>
+            <h2 className="homepage-section-title">New Books</h2>
+          </div>
+
+          {new10.length > 0 ? (
+            <BookCarousel
+              books={new10}
+              visible={5}
+              maxItems={10}
+              paging="two"
+              onCardClick={openModal}
+              isAdmin={isAdmin}
+            />
+          ) : (
+            <p className="homepage-empty-state">No new books</p>
+          )}
+        </section>
+
+        {/* ===== EXPLORE 15 — now a carousel with auto paging ===== */}
+        <section id="browse-15" className="homepage-inventory-section">
+          <h2 className="homepage-section-title" style={{ margin: "18px 0 12px" }}>
+            Explore new stories!
+          </h2>
+
+          {fifteen.length > 0 ? (
+            <BookCarousel
+              books={fifteen}
+              visible={5}
+              maxItems={15}
+              paging="auto"   // calcula páginas automáticamente (15 → 3 puntos)
+              onCardClick={openModal}
+              isAdmin={isAdmin}
+            />
+          ) : (
+            <p className="homepage-empty-state">No data yet</p>
+          )}
+        </section>
+
+        {/* ===== CONTACT (USER only) ===== */}
+        {!isAdmin && (
+          <section id="contact" className="homepage-contact-section">
+            <div className="homepage-contact-card">
+              <p className="homepage-section-kicker">CONTACT</p>
+              <h2 className="homepage-contact-title">Get in touch</h2>
+              <p className="homepage-contact-text">
+                Book Finder helps you discover curated collections quickly with a clean and modern presentation.
+                Reach out if you have questions or suggestions.
+              </p>
+
+              <div className="homepage-contact-details">
+                <p>Email: example@example.com</p>
+                <p>Phone: 123-456-7890</p>
+              </div>
+            </div>
+          </section>
+        )}
+      </div>
+
+      {/* ===== INLINE MODAL ===== */}
+      {selectedBook && (
+        <div className="homepage-modal-overlay" onClick={closeModal}>
+          <div
+            className="homepage-book-modal"
+            onClick={(e) => e.stopPropagation()}
+            role="dialog"
+            aria-modal="true"
+          >
+            <button
+              type="button"
+              className="homepage-modal-close-btn"
+              onClick={closeModal}
+              aria-label="Close"
+            >
+              ×
+            </button>
+
+            <div className="homepage-modal-content">
+              <div className="homepage-modal-image-wrap">
+                <img
+                  src={selectedBook.coverUrl}
+                  alt={selectedBook.title}
+                  className="homepage-modal-book-cover"
+                  onError={(event) => {
+                    event.currentTarget.src =
+                      "https://placehold.co/600x900/eef4ff/1e293b?text=Book+Cover";
+                  }}
+                />
+              </div>
+
+              <div className="homepage-modal-info">
+                <p className="homepage-modal-kicker">
+                  {(selectedBook.genre || "BOOK").toUpperCase()}
+                </p>
+                <h2 className="homepage-modal-title">{selectedBook.title}</h2>
+                <p className="homepage-modal-author">by {selectedBook.author}</p>
+
+                <div className="homepage-modal-meta">
+                  <span>
+                    <strong>Author:</strong> {selectedBook.author || "—"}
+                  </span>
+                  <span>
+                    <strong>Date:</strong> {selectedBook.publishedDate || "—"}
+                  </span>
                 </div>
 
-                <div className="homepage-modal-info">
-                  <p className="homepage-modal-kicker">{selectedBook.genre}</p>
-                  <h2 className="homepage-modal-title">{selectedBook.title}</h2>
-                  <p className="homepage-modal-author">
-                    by {selectedBook.author}
+                <div className="homepage-modal-synopsis">
+                  <h3 className="homepage-modal-synopsis-title">Synopsis</h3>
+                  <p className="homepage-modal-synopsis-text">
+                    {selectedBook.description || "No description available."}
                   </p>
-
-                  <div className="homepage-modal-meta">
-                    <span>
-                      <strong>Author:</strong> {selectedBook.author}
-                    </span>
-                    <span>
-                      <strong>Date:</strong>{" "}
-                      {selectedBook.publishedDate || "No date"}
-                    </span>
-                  </div>
-
-                  <div className="homepage-modal-synopsis">
-                    <h3 className="homepage-modal-synopsis-title">Synopsis</h3>
-                    <p className="homepage-modal-synopsis-text">
-                      {selectedBook.description || "No description available."}
-                    </p>
-                  </div>
                 </div>
               </div>
             </div>
           </div>
-        )}
-      </div>
+        </div>
+      )}
     </div>
   );
 }

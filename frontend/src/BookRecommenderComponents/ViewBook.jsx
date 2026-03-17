@@ -31,7 +31,7 @@ export default function ViewBook() {
   const filteredBooks = useMemo(() => {
     const q = norm(query);
     if (!q) return books;
-    return books.filter((b) => norm(b.title).includes(q) || norm(b.author).includes(q));
+    return books.filter((b) => norm(b.title).includes(q) || norm(b.author).includes(q) || norm(b.genre).includes(q));
   }, [books, query]);
 
   // // If there is a search, paginate the filter
@@ -142,7 +142,7 @@ export default function ViewBook() {
       <SearchBar
         value={query}
         onChange={setQuery}
-        placeholder="Search by title or author…"
+        placeholder="Search by title, author or genre…"
         debounce={200}
       />
 

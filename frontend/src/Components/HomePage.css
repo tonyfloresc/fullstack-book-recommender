@@ -505,6 +505,7 @@
   .homepage-hero-copy,
   .homepage-hero-panel {
     grid-column: span 2;
+    
   }
 
   .homepage-book-grid {
@@ -565,4 +566,81 @@
   .homepage-book-grid {
     grid-template-columns: 1fr;
   }
+}
+/* Smooth transitions on grid cards */
+.homepage-book-card {
+  transition:
+    transform 220ms ease,
+    box-shadow 220ms ease,
+    background-color 220ms ease,
+    border-color 220ms ease;
+  will-change: transform;
+}
+
+/* Image zoom on hover */
+.homepage-book-cover-wrap {
+  overflow: hidden; /* already present, keeps zoom inside corners */
+}
+.homepage-book-cover {
+  transition: transform 300ms ease;
+}
+
+/* Title subtle emphasis on hover/focus */
+.homepage-book-title {
+  transition: color 200ms ease;
+}
+
+/* Hover effect (mouse) */
+.homepage-book-card:hover {
+  transform: translateY(-6px);
+  box-shadow: 0 30px 80px rgba(15, 23, 42, 0.22);
+  background: rgba(255, 255, 255, 0.92);
+  border-color: rgba(255, 255, 255, 0.95);
+}
+.homepage-book-card:hover .homepage-book-cover {
+  transform: scale(1.04);
+}
+.homepage-book-card:hover .homepage-book-title {
+  color: #0f172a; /* slightly darker */
+}
+
+/* Keyboard focus (accessibility) */
+.homepage-book-card:focus-visible {
+  outline: none;
+  box-shadow:
+    0 0 0 3px rgba(99, 102, 241, 0.35),
+    0 20px 50px rgba(15, 23, 42, 0.18);
+  transform: translateY(-4px);
+}
+
+/* Respect reduced motion */
+@media (prefers-reduced-motion: reduce) {
+  .homepage-book-card,
+  .homepage-book-cover,
+  .homepage-book-title {
+    transition: none !important;
+  }
+}
+
+/* Round the actual image */
+.homepage-hero-illustration {
+  display: block;
+  width: 100%;
+  height: auto;
+  border-radius: 20px !important;  /* image gets rounded */
+  border: 1px solid rgba(2,6,23,.06);
+  box-shadow: 0 18px 50px rgba(2,6,23,.15);
+}
+
+
+
+
+
+.bc-card {
+  padding: 6px;
+}
+
+.bc-card > * {
+  background: #ffffff;
+  border-radius: 10px;
 }
