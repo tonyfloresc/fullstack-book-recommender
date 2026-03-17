@@ -12,7 +12,7 @@ export default function ViewBook() {
   const [books, setBooks] = useState([]);
   const [loading, setLoading] = useState(true);
   const [err, setErr] = useState('');
-  const [query, setQuery] = useState('');          // search (title/author)
+  const [query, setQuery] = useState('');         
 
   // Pagination 
   const [page, setPage] = useState(1);
@@ -34,7 +34,7 @@ export default function ViewBook() {
     return books.filter((b) => norm(b.title).includes(q) || norm(b.author).includes(q) || norm(b.genre).includes(q));
   }, [books, query]);
 
-  // // If there is a search, paginate the filter
+  // paginate the filter
   const list = query ? filteredBooks : books;
   const totalItems = list.length;
   const totalPages = Math.max(1, Math.ceil(totalItems / perPage));
@@ -49,7 +49,7 @@ export default function ViewBook() {
     if (page > totalPages) setPage(totalPages);
   }, [totalPages, page]);
 
-  // if search changes, goes back to page 1
+
   useEffect(() => {
     setPage(1);
   }, [query]);
@@ -173,10 +173,10 @@ export default function ViewBook() {
               </div>
 
               <div className="vb-actions">
-                <button className="nav-action primary-action active-action" onClick={() => onEdit(b.id)}>
+                <button className="vb-btn vb-btn--edit" onClick={() => onEdit(b.id)}>
                   Edit
                 </button>
-                <button className="nav-action secondary-action active-action" onClick={() => onAskDelete(b)}>
+                <button className="vb-btn vb-btn--delete" onClick={() => onAskDelete(b)}>
                   Delete
                 </button>
               </div>
