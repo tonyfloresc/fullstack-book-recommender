@@ -1,9 +1,16 @@
-import React, { useEffect, useState } from "react";
+// src/pages/HomePage.jsx
+import React, { useEffect, useMemo, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import "./HomePage.css";
-import { getAllBooks, addLike, removeLike } from "../conecctions/api"; // 🆕 addLike/removeLike
+import {
+  getAllBooks,
+  getMostLikedBooks,
+  getRecentBooksLimited,
+  addLike,
+  removeLike,
+} from "../conecctions/api";
 import { getRoleFromToken } from "../utils/authUtil";
-import { jwtDecode } from "jwt-decode"; // 🆕 obtener userId desde el token
+import { jwtDecode } from "jwt-decode";
 import BookCarousel from "../BookRecommenderComponents/BookCarousel";
 
 export default function HomePage() {
@@ -11,18 +18,59 @@ export default function HomePage() {
   const isAdmin = role === "ADMIN";
   const navigate = useNavigate();
 
-  const [books, setBooks] = useState([]);
+  // Auth
+  const [userId, setUserId] = useState(null);
+
+  // Data buckets for the 4 carousels
+  const [allBooks, setAllBooks] = useState([]);
+  const [popularBooks, setPopularBooks] = useState([]);
+  const [recentBooks, setRecentBooks] = useState([]);
+
+  // Loading & Error state per bucket
+  const [loading, setLoading] = useState({ all: true, popular: true, recent: true });
+  const [error, setError] = useState({ all: null, popular: null, recent: null });
+
+  // Modal state
   const [selectedBook, setSelectedBook] = useState(null);
 
-  const [userId, setUserId] = useState(null); // 🆕 user id para likes
+  const RAW_API = import.meta.env.VITE_API_URL || "";
 
+  // Normalize likes to array of user IDs for simple .includes() usage
+  const normalizeLikes = (likes) => {
+    if (!Array.isArray(likes)) return [];
+    return likes.map((u) => (typeof u === "object" && u !== null ? u.id : u));
+  };
+
+  // Image base WITHOUT /api; falls back to http://localhost:8080
+  const IMAGE_BASE =
+    import.meta.env.VITE_IMAGE_BASE ||
+    (RAW_API ? RAW_API.replace(/\/api\/?$/, "") : "http://localhost:8080");
+
+  // Map backend book → UI book
+  const toUiBook = (b) => ({
+    id: b.bookId ?? b.id,
+    bookId: b.bookId ?? b.id,
+    title: b.title,
+    author: b.author,
+    genre: b.genre,
+    coverUrl: b.coverImage
+      ? (
+          b.coverImage.startsWith("http")
+            ? b.coverImage
+            : `${IMAGE_BASE}${b.coverImage.startsWith("/") ? "" : "/"}${b.coverImage}`
+        )
+      : "https://placehold.co/600x900/eef4ff/1e293b?text=Book+Cover",
+    publishedDate: b.publishedDate,
+    description: b.description,
+    likes: normalizeLikes(b.likes || []),
+  });
+
+  // Decode userId from token (if any)
   useEffect(() => {
-    // 🆕 Obtener userId del token JWT (si existe)
     const token = localStorage.getItem("AUTH_TOKEN");
     if (token) {
       try {
         const decoded = jwtDecode(token);
-        // Ajusta el campo según tu payload: id | userId | sub
         setUserId(decoded.id || decoded.userId || decoded.sub || null);
       } catch (err) {
         console.error("Failed to decode token", err);
@@ -30,39 +78,60 @@ export default function HomePage() {
     }
   }, []);
 
+  // Initial data loads (run in parallel)
   useEffect(() => {
-    const getBooks = async () => {
+    const loadAll = async () => {
+      setLoading((s) => ({ ...s, all: true }));
+      setError((e) => ({ ...e, all: null }));
       try {
-        const response = await getAllBooks();
-        if (response != null) setBooks(response);
-      } catch (error) {
-        console.log(error);
+        const data = await getAllBooks();
+        setAllBooks(Array.isArray(data) ? data.map(toUiBook) : []);
+      } catch (err) {
+        console.error(err);
+        setError((e) => ({ ...e, all: "Failed to load 'All'." }));
+      } finally {
+        setLoading((s) => ({ ...s, all: false }));
       }
     };
-    getBooks();
+
+    const loadPopular = async () => {
+      setLoading((s) => ({ ...s, popular: true }));
+      setError((e) => ({ ...e, popular: null }));
+      try {
+        const data = await getMostLikedBooks();
+        setPopularBooks(Array.isArray(data) ? data.map(toUiBook) : []);
+      } catch (err) {
+        console.error(err);
+        setError((e) => ({ ...e, popular: "Failed to load 'Popular'." }));
+      } finally {
+        setLoading((s) => ({ ...s, popular: false }));
+      }
+    };
+
+    const loadRecent = async () => {
+      setLoading((s) => ({ ...s, recent: true }));
+      setError((e) => ({ ...e, recent: null }));
+      try {
+        const data = await getRecentBooksLimited();
+        setRecentBooks(Array.isArray(data) ? data.map(toUiBook) : []);
+      } catch (err) {
+        console.error(err);
+        setError((e) => ({ ...e, recent: "Failed to load 'New'." }));
+      } finally {
+        setLoading((s) => ({ ...s, recent: false }));
+      }
+    };
+
+    loadAll();
+    loadPopular();
+    loadRecent();
   }, []);
 
-  const toUiBook = (b) => ({
-    id: b.bookId,
-    title: b.title,
-    author: b.author,
-    genre: b.genre,
-    coverUrl: `http://localhost:8080${b.coverImage}`,
-    publishedDate: b.publishedDate,
-    description: b.description,
-    likes: b.likes || [], // 🆕 llevar likes al objeto UI
-    bookId: b.bookId,     // 🆕 conservar bookId por si el backend lo requiere
-  });
-
-  const uiBooks = books.map(toUiBook);
-
-  // Carousels data
-  const popular10 = uiBooks.slice(0, 10);
-  const new10 = uiBooks
-    .slice(10)
-    .filter((b) => !popular10.some((p) => p.id === b.id))
-    .slice(0, 10);
-  const fifteen = uiBooks.slice(0, 15);
+  // Derived list: "My Likes" from All + userId
+  const myLikes = useMemo(() => {
+    if (!userId) return [];
+    return allBooks.filter((b) => (b.likes || []).includes(userId));
+  }, [allBooks, userId]);
 
   const openModal = (book) => setSelectedBook(book);
   const closeModal = () => setSelectedBook(null);
@@ -79,71 +148,90 @@ export default function HomePage() {
     };
   }, [selectedBook]);
 
-  // 🆕 Toggle Like (solo actualiza local y backend; no cambia la estética)
+  // Refetch "Popular" and "All" after like/unlike (lists affected by like counts)
+  const refreshLists = async () => {
+    try {
+      const [popular, all] = await Promise.all([getMostLikedBooks(), getAllBooks()]);
+      setPopularBooks(Array.isArray(popular) ? popular.map(toUiBook) : []);
+      setAllBooks(Array.isArray(all) ? all.map(toUiBook) : []);
+      // "New" usually doesn't change on like, so we leave it as is
+    } catch (err) {
+      console.error("Failed to refresh lists after like/unlike", err);
+    }
+  };
+
+  // Helper to patch likes in a list for a specific book (optimistic update)
+  const patchLikes = (books, bookKey, updater) =>
+    books.map((b) =>
+      (b.bookId || b.id) === bookKey ? { ...b, likes: updater(b.likes || []) } : b
+    );
+
+  // Toggle like: update backend, optimistically update local state, then refresh Popular/All
   const toggleLike = async (e, book) => {
     e?.stopPropagation?.();
     if (!userId) {
-      alert("Necesitas iniciar sesión para dar like.");
+      alert("You need to be logged in to like.");
       return;
     }
 
     const bookKey = book.bookId || book.id;
-    const isLiked =
-      (book.likes || []).some((u) => (u?.id ?? u) === userId);
+    const isLiked = (book.likes || []).includes(userId);
 
     try {
       if (isLiked) {
         await removeLike(bookKey, userId);
 
-        // Actualizar en 'books' (fuente de verdad)
-        setBooks((prev) =>
-          prev.map((b) => {
-            const bKey = b.bookId || b.id;
-            if (bKey === bookKey) {
-              const likes = (b.likes || []).filter((u) => (u?.id ?? u) !== userId);
-              return { ...b, likes };
-            }
-            return b;
-          })
+        // Optimistic local update for All
+        setAllBooks((prev) =>
+          patchLikes(prev, bookKey, (likes) => likes.filter((uId) => uId !== userId))
         );
 
-        // Actualizar el seleccionado (modal)
+        // NEW: Optimistic local update for New Books (fixes heart not updating)
+        setRecentBooks((prev) =>
+          patchLikes(prev, bookKey, (likes) => likes.filter((uId) => uId !== userId))
+        );
+
+        // Update modal if open
         setSelectedBook((prev) =>
           prev && (prev.bookId || prev.id) === bookKey
-            ? { ...prev, likes: (prev.likes || []).filter((u) => (u?.id ?? u) !== userId) }
+            ? { ...prev, likes: (prev.likes || []).filter((uId) => uId !== userId) }
             : prev
         );
       } else {
         await addLike(bookKey, userId);
 
-        setBooks((prev) =>
-          prev.map((b) => {
-            const bKey = b.bookId || b.id;
-            if (bKey === bookKey) {
-              const currentLikes = b.likes || [];
-              return { ...b, likes: [...currentLikes, { id: userId }] };
-            }
-            return b;
-          })
+        // Optimistic local update for All
+        setAllBooks((prev) =>
+          patchLikes(prev, bookKey, (likes) => [...likes, userId])
         );
 
+        // NEW: Optimistic local update for New Books (fixes heart not updating)
+        setRecentBooks((prev) =>
+          patchLikes(prev, bookKey, (likes) => [...likes, userId])
+        );
+
+        // Update modal if open
         setSelectedBook((prev) =>
           prev && (prev.bookId || prev.id) === bookKey
-            ? { ...prev, likes: [...(prev.likes || []), { id: userId }] }
+            ? { ...prev, likes: [...(prev.likes || []), userId] }
             : prev
         );
       }
+
+      // Keep server-truth consistent for Popular + All
+      refreshLists();
+      // "My Likes" recomputes from allBooks + userId automatically
     } catch (err) {
       console.error("Failed to toggle like", err);
     }
   };
 
-  // 🆕 Estado "liked" calculado solo cuando hay libro seleccionado
+  // Liked state for modal
   const isSelectedLiked =
-    !!userId &&
-    !!selectedBook &&
-    Array.isArray(selectedBook.likes) &&
-    selectedBook.likes.some((u) => (u?.id ?? u) === userId);
+    !!userId && !!selectedBook && Array.isArray(selectedBook.likes) && selectedBook.likes.includes(userId);
+
+  // Helper to pass into BookCarousel
+  const isBookLikedByMe = (b) => !!userId && (b.likes || []).includes(userId);
 
   return (
     <div className="homepage-screen">
@@ -153,7 +241,7 @@ export default function HomePage() {
           <div className="homepage-hero-copy">
             <p className="homepage-hero-kicker">Read today, imagine forever.</p>
             <h1 className="homepage-hero-title">
-             Book recommendations <span className="muted">made with care</span>.
+              Book recommendations <span className="muted">made with care</span>.
             </h1>
             <p className="homepage-hero-text">
               Here, stories become worlds you can return to whenever you need to escape, reflect, or dream.
@@ -161,17 +249,13 @@ export default function HomePage() {
 
             {isAdmin && (
               <div className="homepage-hero-actions">
-                <Link className="homepage-primary-btn" to="/newbook">
-                  Add a Book
-                </Link>
-                <Link className="homepage-secondary-btn" to="/viewbook">
-                  View Collection
-                </Link>
+                <Link className="homepage-primary-btn" to="/newbook">Add a Book</Link>
+                <Link className="homepage-secondary-btn" to="/viewbook">View Collection</Link>
               </div>
             )}
           </div>
 
-          {/* HERO image (coloca bookshome.jpg en /public) */}
+          {/* HERO image (place bookshome.jpg in /public) */}
           <div className="homepage-hero-panel">
             <img
               src="/bookshome.jpg"
@@ -181,14 +265,13 @@ export default function HomePage() {
           </div>
         </section>
 
-        {/* ===== MOST POPULAR (first 10) ===== */}
+        {/* ===== POPULAR (Most liked) ===== */}
         <section id="popular" className="homepage-inventory-section">
           <div className="homepage-section-heading homepage-inventory-heading">
             <div>
               <p className="homepage-section-kicker">POPULAR</p>
               <h2 className="homepage-section-title">Most Popular</h2>
             </div>
-            {/* USER only: View All → /viewall */}
             {!isAdmin && (
               <button
                 type="button"
@@ -200,9 +283,13 @@ export default function HomePage() {
             )}
           </div>
 
-          {popular10.length > 0 ? (
+          {loading.popular ? (
+            <p className="homepage-empty-state">Loading…</p>
+          ) : error.popular ? (
+            <p className="homepage-empty-state">{error.popular}</p>
+          ) : popularBooks.length > 0 ? (
             <BookCarousel
-              books={popular10}
+              books={popularBooks}
               visible={5}
               maxItems={10}
               paging="two"
@@ -210,24 +297,27 @@ export default function HomePage() {
               isAdmin={isAdmin}
               onToggleLike={toggleLike}
               userId={userId}
-              isLiked={(b) => (b.likes || []).some(u => (u?.id ?? u) === userId)}
+              isLiked={isBookLikedByMe}
             />
-
           ) : (
-            <p className="homepage-empty-state">No data yet</p>
+            <p className="homepage-empty-state">No popular books yet</p>
           )}
         </section>
 
-        {/* ===== NEW BOOKS (next 10, no overlap) ===== */}
+        {/* ===== NEW BOOKS ===== */}
         <section id="new-books" className="homepage-inventory-section">
           <div className="homepage-section-heading">
             <p className="homepage-section-kicker">LATEST</p>
             <h2 className="homepage-section-title">New Books</h2>
           </div>
 
-          {new10.length > 0 ? (
+          {loading.recent ? (
+            <p className="homepage-empty-state">Loading…</p>
+          ) : error.recent ? (
+            <p className="homepage-empty-state">{error.recent}</p>
+          ) : recentBooks.length > 0 ? (
             <BookCarousel
-              books={new10}
+              books={recentBooks}
               visible={5}
               maxItems={10}
               paging="two"
@@ -235,22 +325,25 @@ export default function HomePage() {
               isAdmin={isAdmin}
               onToggleLike={toggleLike}
               userId={userId}
-              isLiked={(b) => (b.likes || []).some(u => (u?.id ?? u) === userId)}
+              isLiked={isBookLikedByMe}
             />
           ) : (
             <p className="homepage-empty-state">No new books</p>
           )}
         </section>
 
-        {/* ===== EXPLORE 15 — now a carousel with auto paging ===== */}
-        <section id="browse-15" className="homepage-inventory-section">
-          <h2 className="homepage-section-title" style={{ margin: "18px 0 12px" }}>
-            Explore new stories!
-          </h2>
+        {/* ===== MY LIKES (derived) ===== */}
+        <section id="my-likes" className="homepage-inventory-section">
+          <div className="homepage-section-heading">
+            <p className="homepage-section-kicker">LIKES</p>
+            <h2 className="homepage-section-title">My Likes</h2>
+          </div>
 
-          {fifteen.length > 0 ? (
+          {!userId ? (
+            <p className="homepage-empty-state">Log in to see your liked books.</p>
+          ) : myLikes.length > 0 ? (
             <BookCarousel
-              books={fifteen}
+              books={myLikes}
               visible={5}
               maxItems={10}
               paging="two"
@@ -258,10 +351,37 @@ export default function HomePage() {
               isAdmin={isAdmin}
               onToggleLike={toggleLike}
               userId={userId}
-              isLiked={(b) => (b.likes || []).some(u => (u?.id ?? u) === userId)}
+              isLiked={isBookLikedByMe}
             />
           ) : (
-            <p className="homepage-empty-state">No data yet</p>
+            <p className="homepage-empty-state">You haven't liked any books yet.</p>
+          )}
+        </section>
+
+        {/* ===== ALL ===== */}
+        <section id="all" className="homepage-inventory-section">
+          <h2 className="homepage-section-title" style={{ margin: "18px 0 12px" }}>
+            Explore new stories!
+          </h2>
+
+          {loading.all ? (
+            <p className="homepage-empty-state">Loading…</p>
+          ) : error.all ? (
+            <p className="homepage-empty-state">{error.all}</p>
+          ) : allBooks.length > 0 ? (
+            <BookCarousel
+              books={allBooks}
+              visible={5}
+              maxItems={10}
+              paging="two"
+              onCardClick={openModal}
+              isAdmin={isAdmin}
+              onToggleLike={toggleLike}
+              userId={userId}
+              isLiked={isBookLikedByMe}
+            />
+          ) : (
+            <p className="homepage-empty-state">No books yet</p>
           )}
         </section>
 
@@ -315,12 +435,11 @@ export default function HomePage() {
                   }}
                 />
 
-                {/* 🆕 Botón de Like (solo añade el botón, sin cambiar la estética base) */}
+                {/* Like button (modal) */}
                 <button
                   className={`homepage-like-button ${isSelectedLiked ? "liked" : ""}`}
                   onClick={(e) => toggleLike(e, selectedBook)}
                   aria-label={isSelectedLiked ? "Unlike" : "Like"}
-                  // Inline styles mínimos para no tocar tu CSS existente:
                   style={{
                     position: "absolute",
                     top: "12px",
@@ -333,10 +452,9 @@ export default function HomePage() {
                     border: "1px solid rgba(0,0,0,0.08)",
                     background: "white",
                     cursor: "pointer",
-                    boxShadow: "0 4px 12px rgba(0,0,0,0.12)"
+                    boxShadow: "0 4px 12px rgba(0,0,0,0.12)",
                   }}
                 >
-                  {/* Si usas PrimeIcons, se verá el corazón. De lo contrario, se muestra ♥ */}
                   <i
                     className={isSelectedLiked ? "pi pi-heart-fill" : "pi pi-heart"}
                     style={{ color: isSelectedLiked ? "#e11d48" : "#0f172a", fontSize: 18 }}
@@ -347,7 +465,7 @@ export default function HomePage() {
                       position: "absolute",
                       inset: 0,
                       borderRadius: "inherit",
-                      outline: isSelectedLiked ? "2px solid rgba(225,29,72,0.3)" : "none"
+                      outline: isSelectedLiked ? "2px solid rgba(225,29,72,0.3)" : "none",
                     }}
                   />
                 </button>
