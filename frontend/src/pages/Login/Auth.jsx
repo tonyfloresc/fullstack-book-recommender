@@ -18,7 +18,6 @@ export default function Auth() {
   const navigate = useNavigate();
 
   const onSubmit = async (data) => {
-
     if (isSignup) {
       const sendData = {
         email: data.email,
@@ -42,8 +41,6 @@ export default function Auth() {
         console.log(error);
         toast.error(error.response?.data?.message || "Error creating account");
       }
-
-      
     } else {
       const loginData = {
         email: data.email,
@@ -52,13 +49,25 @@ export default function Auth() {
 
       try {
         const response = await loginUser(loginData);
+        console.log(response.status);
         if (response.status === 200 || response.status === 201) {
           toast.success("Welcome to the library !");
           localStorage.setItem("AUTH_TOKEN", response.data.token);
           navigate("/home", { replace: true });
         }
       } catch (error) {
-        console.log(error);
+        if (error.response) {
+          const status = error.response.status;
+          const message = error.response.data?.message || "Error inesperado";
+
+          console.log("Status:", status);
+          console.log("Mensaje:", message);
+
+          toast.error(message);
+        } else {
+          console.error("Error inesperado:", error);
+          toast.error("Error de conexión con el servidor");
+        }
       }
     }
   };
