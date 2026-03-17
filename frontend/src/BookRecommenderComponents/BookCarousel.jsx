@@ -3,7 +3,9 @@ import React, { useEffect, useMemo, useRef, useState } from "react";
 import "./BookCarousel.css";
 
 /** Single book card – now with META row and conditional ID for ADMIN */
-function BookCard({ book, onClick, isAdmin }) {
+function BookCard({ book, onClick, isAdmin, onToggleLike, isLiked }) { // 🆕 props
+  const liked = isLiked?.(book) || false; // 🆕 estado visual del like
+
   return (
     <button
       type="button"
@@ -12,7 +14,11 @@ function BookCard({ book, onClick, isAdmin }) {
       aria-label={book.title}
     >
       <div className="bc-card__inner">
-        <div className="bc-card__media">
+        {/* 🆕 añadimos la clase para reutilizar tu estilo del corazón y position:relative */}
+        <div
+          className="bc-card__media homepage-book-cover-wrap"
+          style={{ position: "relative" }}
+        >
           <img
             src={book.coverUrl}
             alt={book.title}
@@ -22,6 +28,23 @@ function BookCard({ book, onClick, isAdmin }) {
                 "https://placehold.co/600x900/eef4ff/1e293b?text=Book+Cover";
             }}
           />
+
+          {/* 🆕 Botón corazón overlay */}
+          <button
+            type="button"
+            className={`homepage-like-button ${liked ? "liked" : ""}`}
+            aria-label={liked ? "Unlike" : "Like"}
+            onClick={(e) => {
+              e.stopPropagation(); // no abrir modal
+              onToggleLike?.(e, book);
+            }}
+          >
+            {/* Si usas PrimeIcons, esto pinta el ícono. Si no, puedes dejar un ♥ como respaldo */}
+            <i className={liked ? "pi pi-heart-fill" : "pi pi-heart"} />
+            {/* Respaldo opcional si no tienes PrimeIcons:
+                <span style={{fontSize: 16, lineHeight: 1}}>♥</span>
+            */}
+          </button>
         </div>
 
         <div className="bc-card__body">
@@ -55,6 +78,9 @@ function BookCard({ book, onClick, isAdmin }) {
  * - maxItems: trim items before paging
  * - paging: "two" | "auto"
  * - isAdmin: boolean (to hide ID for USER)
+ * - onToggleLike: (e, book)  // 🆕
+ * - userId: current user id  // (no usado aquí, pero útil si quisieras)
+ * - isLiked: (book) => boolean // 🆕
  */
 export default function BookCarousel({
   books,
@@ -63,6 +89,9 @@ export default function BookCarousel({
   maxItems,
   paging = "two",
   isAdmin = false,
+  onToggleLike,  // 🆕
+  userId,        // 🆕 (opcional en este componente)
+  isLiked,       // 🆕
 }) {
   const items = useMemo(() => {
     const arr = books ?? [];
@@ -148,6 +177,8 @@ export default function BookCarousel({
               book={b}
               onClick={onCardClick}
               isAdmin={isAdmin}
+              onToggleLike={onToggleLike} // 🆕
+              isLiked={isLiked}           // 🆕
             />
           ))}
         </div>
