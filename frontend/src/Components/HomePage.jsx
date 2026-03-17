@@ -292,7 +292,7 @@ export default function HomePage() {
                 className="homepage-inventory-link"
                 onClick={() => navigate("/viewall")}
               >
-                View All
+                View Populars
               </button>
             )}
           </div>
@@ -321,15 +321,18 @@ export default function HomePage() {
         {/* ===== NEW BOOKS ===== */}
         <section id="new-books" className="homepage-inventory-section">
           <div className="homepage-section-heading homepage-inventory-heading">
-            <p className="homepage-section-kicker">LATEST</p>
-            <h2 className="homepage-section-title">New Books</h2>
+            <div>
+              <p className="homepage-section-kicker">LATEST</p>
+              <h2 className="homepage-section-title">New Books</h2>
+            </div>
+            
             {!isAdmin && (
               <button
                 type="button"
                 className="homepage-inventory-link"
-                onClick={() => navigate("/viewall")}//VIEW NEW BOOKS*****
+                onClick={() => navigate("/viewall?type=new-books")}//VIEW NEW BOOKS*****
               >
-                View All
+                View Newest
               </button>
             )}
           </div>
@@ -358,15 +361,17 @@ export default function HomePage() {
         {/* ===== MY LIKES (derived) ===== */}
         <section id="my-likes" className="homepage-inventory-section">
           <div className="homepage-section-heading homepage-inventory-heading">
-            <p className="homepage-section-kicker">LIKES</p>
-            <h2 className="homepage-section-title">My Likes</h2>
+            <div>
+              <p className="homepage-section-kicker">LIKES</p>
+              <h2 className="homepage-section-title">My Likes</h2>
+            </div>
             {!isAdmin && (
               <button
                 type="button"
                 className="homepage-inventory-link"
-                onClick={() => navigate("/viewall")}//VIEW LIKES****
+                onClick={() => navigate("/viewall?type=like")}//VIEW LIKES****
               >
-                View All
+                View Likeds
               </button>
             )}
           </div>

@@ -3,7 +3,7 @@ import "./ViewBook.css";
 import { getAllBooks } from "../conecctions/api.js";
 import SearchBar from "./SearchBarViewBook.jsx";
 import Pagination from "./PaginationViewBook.jsx";
-
+import { useNavigate, useSearchParams } from "react-router-dom";
 
 export default function ViewAll() {
   const [books, setBooks] = useState([]);
@@ -13,50 +13,11 @@ export default function ViewAll() {
 
   // Pagination
   const [page, setPage] = useState(1);
-  const perPage = 12; // adjust if needed
+  const perPage = 12;
 
-  // Normalize text (accent-insensitive)
-  const norm = (s) =>
-    (s ?? "")
-      .toString()
-      .normalize("NFD")
-      .replace(/\p{Diacritic}/gu, "")
-      .toLowerCase()
-      .trim();
+  const [searchParams] = useSearchParams();
+  const type = searchParams.get("type");
 
-  // Filter by title or author
-  const filtered = useMemo(() => {
-    const q = norm(query);
-    if (!q) return books;
-    return books.filter(
-      (b) => norm(b.title).includes(q) || norm(b.author).includes(q) || norm(b.genre).includes(q)
-    );
-  }, [books, query]);
-
-  // Pagination math
-  const list = filtered; // when query is "", filtered === books
-  const totalItems = list.length;
-  const totalPages = Math.max(1, Math.ceil(totalItems / perPage));
-
-  const pageStart = (page - 1) * perPage;
-  const pageEnd = pageStart + perPage;
-
-  const pageItems = useMemo(
-    () => list.slice(pageStart, pageEnd),
-    [list, pageStart, pageEnd]
-  );
-
-  // Keep page in range after filtering/changes
-  useEffect(() => {
-    if (page > totalPages) setPage(totalPages);
-  }, [totalPages, page]);
-
-  // Reset to page 1 when query changes
-  useEffect(() => {
-    setPage(1);
-  }, [query]);
-
-  // Load books
   useEffect(() => {
     let alive = true;
     async function load() {
@@ -107,12 +68,13 @@ export default function ViewAll() {
       <button
                 type="button"
                 className="buttonBack"
-                onClick={() => navigate("/viewall")}//PONER RUTA PARA BOTON BACK*****
+                onClick={() => navigate(-1)}//PONER RUTA PARA BOTON BACK*****
               >
                Back
               </button>
     </div>
       <h1 className="vb-title">Books List</h1>
+      <h1 className="vb-title">{getTitle()}</h1>
 
       {/* Search bar (title/author) */}
       <SearchBar
