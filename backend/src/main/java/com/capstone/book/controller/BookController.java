@@ -98,6 +98,16 @@ public class BookController {
         return ResponseEntity.ok(service.getMostRecent());
     }
 
+    @GetMapping("/most-liked")
+    public ResponseEntity<?> topMostLikedBooks() {
+        return ResponseEntity.ok(service.getTop15MostLiked());
+    }
+
+    @GetMapping("/recent-limited")
+    public ResponseEntity<?> topRecentBooks() {
+        return ResponseEntity.ok(service.getTop15Recent());
+    }
+
     
     @GetMapping("/page")
     public ResponseEntity<Page<Book>> getBooksPaged(
