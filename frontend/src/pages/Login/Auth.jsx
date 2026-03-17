@@ -58,15 +58,15 @@ export default function Auth() {
       } catch (error) {
         if (error.response) {
           const status = error.response.status;
-          const message = error.response.data?.message || "Error inesperado";
+          const message = error.response.data?.message || "Error";
 
           console.log("Status:", status);
           console.log("Mensaje:", message);
 
           toast.error(message);
         } else {
-          console.error("Error inesperado:", error);
-          toast.error("Error de conexión con el servidor");
+          console.error("Error:", error);
+          toast.error("Error. No server connection");
         }
       }
     }
