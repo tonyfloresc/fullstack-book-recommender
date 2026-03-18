@@ -16,7 +16,7 @@ export default function ViewAll() {
   const [err, setErr] = useState("");
   const [query, setQuery] = useState("");
   const [page, setPage] = useState(1);
-  const perPage = 12;
+  const perPage = 6;
 
   const [searchParams] = useSearchParams();
   const type = searchParams.get("type");
@@ -115,7 +115,7 @@ export default function ViewAll() {
       <button
                 type="button"
                 className="buttonBack"
-                onClick={() => navigate(-1)}//PONER RUTA PARA BOTON BACK*****
+                onClick={() => navigate(-1)}//Button Back
               >
                Back
               </button>

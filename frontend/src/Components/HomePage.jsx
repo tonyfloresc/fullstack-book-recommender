@@ -274,7 +274,7 @@ export default function HomePage() {
           <div className="homepage-hero-panel">
             <img 
             className="homepage-hero-illustration"
-            src="bookshome.jpg" 
+            src="Designer (1).png" 
             alt="home illustration" />
           </div>
         </section>
