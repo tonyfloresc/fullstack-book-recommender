@@ -70,18 +70,6 @@ function BookCard({ book, onClick, isAdmin, onToggleLike, isLiked }) { // 🆕 p
   );
 }
 
-/**
- * BookCarousel
- * - books: array of books
- * - visible: cards per page (default 5)
- * - onCardClick: callback(book)
- * - maxItems: trim items before paging
- * - paging: "two" | "auto"
- * - isAdmin: boolean (to hide ID for USER)
- * - onToggleLike: (e, book)  // 🆕
- * - userId: current user id  // (no usado aquí, pero útil si quisieras)
- * - isLiked: (book) => boolean // 🆕
- */
 export default function BookCarousel({
   books,
   visible = 5,
@@ -89,10 +77,8 @@ export default function BookCarousel({
   maxItems,
   paging = "two",
   isAdmin = false,
-  onToggleLike,  // 🆕
-  userId,        // 🆕 (opcional en este componente)
-  isLiked,       // 🆕
-}) {
+  onToggleLike,  
+  isLiked,       }) {
   const items = useMemo(() => {
     const arr = books ?? [];
     return typeof maxItems === "number" ? arr.slice(0, maxItems) : arr;

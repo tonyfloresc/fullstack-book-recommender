@@ -84,14 +84,17 @@ export default function Auth() {
         </div>
 
         {/* DESKTOP LAYOUT */}
-        <div className="flex flex-col md:flex-row">
-          {/* IMAGE */}
-          <div className="hidden md:block md:w-1/2 h-[520px]">
-            <img
-              src="9686646.jpg"
-              className="w-full h-full object-cover"
-            />
-          </div>
+<div className="flex flex-col md:flex-row items-stretch h-[520px]">
+  {/* IMAGE como background */}
+  <div
+    className="
+      hidden md:block md:basis-1/2
+      bg-[url('/9686646.jpg')]
+      bg-cover bg-center
+    "
+    role="img"
+    aria-label="Ilustración"
+  />
 
           {/* FORM */}
           <div className="md:w-1/2 p-10 flex flex-col justify-center min-h-[520px]">
