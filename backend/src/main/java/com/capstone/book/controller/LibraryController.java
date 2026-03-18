@@ -20,7 +20,7 @@ public class LibraryController {
 
     @PostMapping
     @PreAuthorize("hasRole('ROLE_ADMIN')")
-    public ResponseEntity addLibrary(@Valid @RequestBody Library library){
+    public ResponseEntity<?> addLibrary(@Valid @RequestBody Library library){
         log.info("Received request to add a new library");
         return ResponseEntity.status(201).body(libService.createLibrary(library));
     }
