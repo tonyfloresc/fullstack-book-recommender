@@ -39,11 +39,22 @@ public class SecurityConfig {
     public SecurityFilterChain securityFilterChain(HttpSecurity http) throws Exception {
         http.csrf(csrf -> csrf.disable());
         http.cors(cors -> {});
+
         http.sessionManagement(sm -> sm.sessionCreationPolicy(SessionCreationPolicy.STATELESS));
+
         http.authorizeHttpRequests(auth -> auth
-                .requestMatchers("/api/auth/**", "/api/books/**","/uploads/**","/api/libraries/**","/swagger-ui/**").permitAll()
+                .requestMatchers(
+                        "/api/auth/**",
+                        "/api/books/**",
+                        "/api/libraries/**",
+                        "/uploads/**",
+                        "/v3/api-docs/**",
+                        "/swagger-ui.html",
+                        "/swagger-ui/**"
+                ).permitAll()
                 .anyRequest().authenticated()
         );
+
         http.authenticationProvider(daoAuthenticationProvider());
         http.addFilterBefore(jwtAuthFilter, UsernamePasswordAuthenticationFilter.class);
         return http.build();
