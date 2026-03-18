@@ -12,13 +12,16 @@ import org.springframework.web.bind.annotation.ExceptionHandler;
 
 import java.time.Instant;
 import java.util.Map;
+import lombok.extern.log4j.Log4j2;
 
 
 @ControllerAdvice
+@Log4j2
 public class GlobalExceptionHandler {
 
     @ExceptionHandler(BookException.class)
     public ResponseEntity<Object> handleBookException(BookException ex) {
+        log.warn("BookException handled: {}", ex.getMessage());
         return ResponseEntity.badRequest().body(Map.of(
                 "timestamp", Instant.now().toString(),
                 "message", ex.getMessage()
@@ -27,8 +30,8 @@ public class GlobalExceptionHandler {
 
     @ExceptionHandler(Exception.class)
     public ResponseEntity<Object> handleGeneralException(HttpServletRequest req, Exception ex) throws Exception {
-        System.out.println(ex.fillInStackTrace());
         String uri = req.getRequestURI();
+        log.error("Unhandled exception processing request to {}", uri, ex);
         if (uri != null && (uri.startsWith("/v3/api-docs") || uri.startsWith("/swagger-ui"))) {
             throw ex;
         }
@@ -41,6 +44,7 @@ public class GlobalExceptionHandler {
 
     @ExceptionHandler(AuthorizationDeniedException.class)
     public ResponseEntity<Object> handleBookException(AuthorizationDeniedException ex) {
+        log.warn("Authorization Denied: {}", ex.getMessage());
         return ResponseEntity.status(HttpStatus.FORBIDDEN).body(Map.of(
                 "timestamp", Instant.now().toString(),
                 "message", ex.getMessage()
@@ -48,6 +52,7 @@ public class GlobalExceptionHandler {
     }
     @ExceptionHandler(BadCredentialsException.class)
     public ResponseEntity<Object> badCredentialsException(BadCredentialsException ex) {
+        log.warn("Authentication failed: Bad credentials");
         return ResponseEntity.status(HttpStatus.UNAUTHORIZED).body(Map.of(
                 "message", ex.getMessage()+" please check your email and password"
         ));
@@ -55,6 +60,7 @@ public class GlobalExceptionHandler {
 
     @ExceptionHandler(HttpMediaTypeNotSupportedException.class)
     public ResponseEntity<Object> httpMediaTypeNotSupportedException(HttpMediaTypeNotSupportedException ex) {
+        log.warn("Unsupported Media Type: {}", ex.getMessage());
         return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(Map.of(
                 "timestamp", Instant.now().toString(),
                 "message", ex.getMessage()+" make sure your content type"

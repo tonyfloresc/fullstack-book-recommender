@@ -105,7 +105,7 @@ public class User {
         this.likeds = likes;
     }
 
-//----------------Helper functions-------------
+// --- Helper functions ---
 
     public void addLikeds(Book book){
         this.likeds.add(book);

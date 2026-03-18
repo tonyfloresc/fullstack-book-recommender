@@ -38,24 +38,23 @@ public class Book {
     private String coverImage;
 
 
-    //------owner side-------
+    // --- Relationships ---
     @JsonManagedReference
     @ManyToMany
     @JoinTable(
         name = "library_book",
-        joinColumns = @JoinColumn(name = "book_id"), //PK from book
-        inverseJoinColumns = @JoinColumn(name = "library_id"), //PK from library
+        joinColumns = @JoinColumn(name = "book_id"),
+        inverseJoinColumns = @JoinColumn(name = "library_id"),
         uniqueConstraints = @UniqueConstraint(columnNames = {"book_id", "library_id"})
     )
     private Set<Library> libraries = new HashSet<>();
 
-    //--------owner side again to likes---------
     @JsonManagedReference("book-likes")
     @ManyToMany
     @JoinTable(
         name = "user_book",
-        joinColumns = @JoinColumn(name = "book_id"), //PK from book
-        inverseJoinColumns = @JoinColumn(name = "user_id"), //Pk from user
+        joinColumns = @JoinColumn(name = "book_id"),
+        inverseJoinColumns = @JoinColumn(name = "user_id"),
         uniqueConstraints = @UniqueConstraint(columnNames = {"book_id", "user_id"})
     )
     private Set<User> likes = new HashSet<>();
@@ -155,9 +154,7 @@ public class Book {
         this.likes = likes;
     }
 
-    //Functionalities, sync both sides
-
-    
+    // --- Helper Methods for Relationships ---
     public void addLibrary(Library library) {
         this.libraries.add(library);
         library.getBooks().add(this);
@@ -168,7 +165,6 @@ public class Book {
         library.getBooks().remove(this);
     }
 
-    //Functionalities Likes
 
     public void addLikes(User user){
         this.likes.add(user);

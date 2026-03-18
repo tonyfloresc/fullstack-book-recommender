@@ -11,8 +11,10 @@ import com.capstone.book.repository.BookRepository;
 import com.capstone.book.repository.LibraryRepository;
 
 import jakarta.transaction.Transactional;
+import lombok.extern.log4j.Log4j2;
 
 @Service
+@Log4j2
 public class LibraryService {
 
     @Autowired
@@ -22,6 +24,7 @@ public class LibraryService {
     private BookRepository bookRepo;
 
     public Library createLibrary(Library library){
+        log.info("Creating new library: {}", library.getName());
         return libraryRepo.save(library);
     }
 
@@ -30,11 +33,19 @@ public class LibraryService {
     }
 
     public Library getById(Long id){
-        return libraryRepo.findById(id).get();
+        log.debug("Retrieving library by ID: {}", id);
+        return libraryRepo.findById(id).orElseThrow(() -> {
+            log.error("Library not found with ID: {}", id);
+            return new RuntimeException("Library not found: " + id);
+        });
     }
 
     public Library editLibrary(Long id, Library library){
-        Library uploadLibrary = libraryRepo.findById(id).get();
+        log.info("Updating library with ID: {}", id);
+        Library uploadLibrary = libraryRepo.findById(id).orElseThrow(() -> {
+            log.warn("Attempted to update non-existent library with ID: {}", id);
+            return new RuntimeException("Library not found: " + id);
+        });
         
         uploadLibrary.setName(library.getName());
         uploadLibrary.setAddress(library.getAddress());
@@ -43,6 +54,7 @@ public class LibraryService {
     }
 
     public Boolean deleteLibrary(Long id){
+        log.info("Deleting library with ID: {}", id);
         if (id != null) {
             libraryRepo.deleteById(id);
             return true;
@@ -50,15 +62,21 @@ public class LibraryService {
         return false;
     }
 
-    //=======================Relationship functionalities=================================
-
+    // --- Relationship functionalities ---
     @Transactional
     public Library addBookToLibrary(Long libraryId, Integer bookId) {
+    log.info("Associating book ID {} with library ID {}", bookId, libraryId);
     Library lib = libraryRepo.findById(libraryId)
-        .orElseThrow(() -> new RuntimeException("Library not found: " + libraryId));
+        .orElseThrow(() -> {
+            log.warn("Library not found: {}", libraryId);
+            return new RuntimeException("Library not found: " + libraryId);
+        });
 
     Book book = bookRepo.findById(bookId)
-        .orElseThrow(() -> new RuntimeException("Book not found: " + bookId));
+        .orElseThrow(() -> {
+            log.warn("Book not found: {}", bookId);
+            return new RuntimeException("Book not found: " + bookId);
+        });
 
     // Use the helper from Book (owning side) or from Library; both sync.
     book.addLibrary(lib);
@@ -71,11 +89,18 @@ public class LibraryService {
 
     @Transactional
     public Library removeBookFromLibrary(Long libraryId, Integer bookId) {
+    log.info("Removing book ID {} from library ID {}", bookId, libraryId);
     Library lib = libraryRepo.findById(libraryId)
-        .orElseThrow(() -> new RuntimeException("Library not found: " + libraryId));
+        .orElseThrow(() -> {
+            log.warn("Library not found: {}", libraryId);
+            return new RuntimeException("Library not found: " + libraryId);
+        });
 
     Book book = bookRepo.findById(bookId)
-        .orElseThrow(() -> new RuntimeException("Book not found: " + bookId));
+        .orElseThrow(() -> {
+            log.warn("Book not found: {}", bookId);
+            return new RuntimeException("Book not found: " + bookId);
+        });
 
     // Idempotent: if it's not there, it doesn't fail
     if (book.getLibraries().contains(lib)) {
