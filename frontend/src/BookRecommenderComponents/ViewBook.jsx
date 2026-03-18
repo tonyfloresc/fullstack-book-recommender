@@ -27,7 +27,7 @@ export default function ViewBook() {
       .toLowerCase()
       .trim();
 
-  // filter by title and author 
+  // filter by title, author and genre 
   const filteredBooks = useMemo(() => {
     const q = norm(query);
     if (!q) return books;
@@ -70,7 +70,7 @@ export default function ViewBook() {
 
         // Normalization for id
         const normalized = (Array.isArray(data) ? data : []).map((r, idx) => ({
-          id: r.id ?? r.bookId ?? r.libraryId ?? `tmp-${idx}`, // book.id always exists on front
+          id: r.id ?? r.bookId ?? r.libraryId ?? `tmp-${idx}`,
           title: r.title,
           author: r.author,
           publishedDate: r.publishedDate ?? r.published_date ?? '',
@@ -140,7 +140,7 @@ export default function ViewBook() {
       <button
                 type="button"
                 className="buttonBack"
-                onClick={() => navigate("/viewall")}//PONER RUTA PARA BACK****
+                onClick={() => navigate(-1)}//Button Back
               >
                 Back
               </button>
@@ -219,7 +219,7 @@ export default function ViewBook() {
         </section>
       )}
 
-      {/* Paginador abajo */}
+      {/* Pagination */}
       {totalItems > perPage && (
         <Pagination
           page={page}
