@@ -9,16 +9,14 @@ import org.springframework.data.domain.Page;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.prepost.PreAuthorize;
-import org.springframework.util.StringUtils;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.multipart.MultipartFile;
-
-import java.util.Base64;
+import lombok.extern.log4j.Log4j2;
 import java.util.List;
-import java.util.Locale;
 
 @RestController
 @RequestMapping("/api/books")
+@Log4j2
 public class BookController {
     @Autowired
     BookService service;
@@ -33,6 +31,7 @@ public class BookController {
             @RequestParam("publishedDate") String publishedDate,
             @RequestParam("genre") String genre,
             @RequestParam(name = "libraryIds", required = false) List<Long> libraryId) throws BookException {
+        log.info("Received request to add book with title: {}", title);
 
         Book book = new Book();
         book.setTitle(title);
@@ -47,12 +46,14 @@ public class BookController {
     // Read all books
     @GetMapping
     public ResponseEntity<List<Book>> getAllBooks() {
+        log.info("Fetching all books");
         return ResponseEntity.ok(service.getAllBooks());
     }
 
     // Read book by id
     @GetMapping("/{bookId}")
     public ResponseEntity<?> getBookById(@PathVariable Integer bookId) throws BookException {
+        log.info("Fetching book with ID: {}", bookId);
         return ResponseEntity.ok(service.getBookById(bookId));
     }
 
@@ -67,6 +68,7 @@ public class BookController {
             @RequestParam("description") String description,
             @RequestParam(value = "coverImage", required = false) MultipartFile image,
             @RequestParam(value = "libraryIds", required = false) List<Long> libraryIds) throws BookException {
+        log.info("Received request to update book ID: {}", bookId);
 
         Book updated = new Book();
         updated.setTitle(title);
@@ -82,6 +84,7 @@ public class BookController {
     @DeleteMapping("/{bookId}")
     @PreAuthorize("hasRole('ROLE_ADMIN')")
     public ResponseEntity<?> deleteBook(@PathVariable Integer bookId) throws BookException {
+        log.info("Received request to delete book ID: {}", bookId);
         service.deleteBook(bookId);
         return ResponseEntity.ok("Book deleted successfully");
     }
@@ -114,6 +117,7 @@ public class BookController {
     public ResponseEntity<?> addLibraryToBook(
             @PathVariable("bookId") Integer bookId,
             @PathVariable("libId") Long libraryId) {
+        log.info("Adding library {} to book {}", libraryId, bookId);
         return ResponseEntity.status(201).body(service.addLibraryToBook(bookId, libraryId));
     }
 
@@ -122,6 +126,7 @@ public class BookController {
     public ResponseEntity<?> deleteLibraryToBook(
             @PathVariable("bookId") Integer bookId,
             @PathVariable("libraryId") Long libraryId) {
+        log.info("Removing library {} from book {}", libraryId, bookId);
         return ResponseEntity.status(201).body(service.removeLibraryFromBook(bookId, libraryId));
     }
 

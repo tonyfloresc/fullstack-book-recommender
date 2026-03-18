@@ -61,7 +61,7 @@ public class Library {
         this.books = books;
     }
 
-    // functionalities
+    // --- Relationships ---
 
     
     public void addBook(Book book) {

@@ -10,8 +10,10 @@ import javax.crypto.SecretKey;
 import java.nio.charset.StandardCharsets;
 import java.util.Date;
 import java.util.Map;
+import lombok.extern.log4j.Log4j2;
 
 @Component
+@Log4j2
 public class JwtUtil {
 
     @Value("${app.jwt.secret}")
@@ -44,7 +46,7 @@ public class JwtUtil {
 
         return Jwts.builder()
                 .subject(username)
-                .claims(Map.of("role", role, "id", id)) // <-- claim de rol e id
+                .claims(Map.of("role", role, "id", id)) // Role and ID claims
                 .issuedAt(now)
                 .expiration(expiry)
                 .signWith(key, Jwts.SIG.HS256)
@@ -66,6 +68,7 @@ public class JwtUtil {
             Jwts.parser().verifyWith(key).build().parseSignedClaims(token);
             return true;
         } catch (Exception e) {
+            log.warn("Invalid JWT token: {}", e.getMessage());
             return false;
         }
     }

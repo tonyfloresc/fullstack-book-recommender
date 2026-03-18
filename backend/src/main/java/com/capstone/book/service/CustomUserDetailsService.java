@@ -5,11 +5,13 @@ import org.springframework.security.core.authority.SimpleGrantedAuthority;
 import org.springframework.security.core.userdetails.*;
 import org.springframework.stereotype.Service;
 import com.capstone.book.model.User;
+import lombok.extern.log4j.Log4j2;
 import java.util.Arrays;
 import java.util.List;
 import java.util.stream.Collectors;
 
 @Service
+@Log4j2
 public class CustomUserDetailsService implements UserDetailsService {
 
     private final UserRepository repository;
@@ -20,7 +22,11 @@ public class CustomUserDetailsService implements UserDetailsService {
 
     @Override
     public UserDetails loadUserByUsername(String email) throws UsernameNotFoundException {
-        User u = repository.findByEmail(email).orElseThrow(() -> new UsernameNotFoundException("User not found"));
+        log.debug("Loading UserDetails for authentication: {}", email);
+        User u = repository.findByEmail(email).orElseThrow(() -> {
+            log.warn("Authentication failed, user not found: {}", email);
+            return new UsernameNotFoundException("User not found");
+        });
         List<SimpleGrantedAuthority> authorities = Arrays.stream(u.getRoles().split(","))
                 .map(String::trim)
                 .filter(s -> !s.isEmpty())
