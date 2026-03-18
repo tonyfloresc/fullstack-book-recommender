@@ -85,7 +85,7 @@ export default function BookRecommenderNavBar() {
 
         <div className="topbar-actions">
           <NavLink
-                to="/viewall?type=popular"
+                to="/viewall?type=like"
                 className={"nav-action primary-action active-action"}
               >
                 Favorite Books
