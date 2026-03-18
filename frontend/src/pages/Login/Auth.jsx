@@ -78,7 +78,7 @@ export default function Auth() {
         {/* MOBILE IMAGE */}
         <div className="md:hidden h-40 overflow-hidden">
           <img
-            src="https://images.unsplash.com/photo-1522202176988-66273c2fd55f"
+            src="9686646.jpg"
             className="w-full h-full object-cover"
           />
         </div>
