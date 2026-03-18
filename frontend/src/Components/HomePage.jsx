@@ -290,7 +290,7 @@ export default function HomePage() {
               <button
                 type="button"
                 className="homepage-inventory-link"
-                onClick={() => navigate("/viewall?type=popular")}
+                onClick={() => navigate("/viewall")}
               >
                 View Populars
               </button>

@@ -1,11 +1,6 @@
 import { useEffect, useState, useMemo } from "react";
 import "./ViewBook.css";
-import {
-  getAllBooks,
-  getBookLikes,
-  getMostLikedBooks,
-  getRecentBooksLimited,
-} from "../conecctions/api.js";
+import { getAllBooks } from "../conecctions/api.js";
 import SearchBar from "./SearchBarViewBook.jsx";
 import Pagination from "./PaginationViewBook.jsx";
 import { useNavigate, useSearchParams } from "react-router-dom";
@@ -15,13 +10,13 @@ export default function ViewAll() {
   const [loading, setLoading] = useState(true);
   const [err, setErr] = useState("");
   const [query, setQuery] = useState("");
+
+  // Pagination
   const [page, setPage] = useState(1);
   const perPage = 12;
 
   const [searchParams] = useSearchParams();
   const type = searchParams.get("type");
-
-  const navigate = useNavigate()
 
   useEffect(() => {
     let alive = true;
@@ -30,24 +25,17 @@ export default function ViewAll() {
         setLoading(true);
         setErr("");
 
-        let data;
-        if (type === "popular") {
-          data = await getMostLikedBooks();
-        } else if (type === "new-books") {
-          data = await getRecentBooksLimited();
-        } else if (type === "like") {
-          data = await getBookLikes();
-        } else {
-          data = await getAllBooks();
-        }
+        const data = await getAllBooks();
 
+        // Normalize to match your current ViewBook mapping
         const normalized = (Array.isArray(data) ? data : []).map((r, idx) => ({
           id: r.id ?? r.bookId ?? r.libraryId ?? `tmp-${idx}`,
           title: r.title ?? "",
           author: r.author ?? "",
           genre: r.genre ?? "",
           description: r.description ?? "",
-          publicationDate: r.publicationDate ?? r.publication_date ?? r.publishedDate ?? "",
+          publicationDate:
+            r.publicationDate ?? r.publication_date ?? r.publishedDate ?? "",
           coverImage: r.coverImage ?? r.cover_url ?? r.cover ?? null,
         }));
 
@@ -60,50 +48,15 @@ export default function ViewAll() {
       }
     }
     load();
-    return () => { alive = false; };
-  }, [type]);
-
-  const norm = (s) =>
-    (s ?? "").toString().normalize("NFD").replace(/\p{Diacritic}/gu, "").toLowerCase().trim();
-
-  const filtered = useMemo(() => {
-    const q = norm(query);
-    if (!q) return books;
-    return books.filter(
-      (b) =>
-        norm(b.title).includes(q) ||
-        norm(b.author).includes(q) ||
-        norm(b.genre).includes(q)
-    );
-  }, [books, query]);
-
-  const totalItems = filtered.length;
-  const totalPages = Math.max(1, Math.ceil(totalItems / perPage));
-
-  useEffect(() => {
-    if (page > totalPages) setPage(totalPages);
-  }, [totalPages, page]);
-
-  useEffect(() => {
-    setPage(1);
-  }, [query]);
-
-  const pageItems = useMemo(() => {
-    const start = (page - 1) * perPage;
-    return filtered.slice(start, start + perPage);
-  }, [filtered, page]);
-
-  const getTitle = () => {
-    if (type === "popular") return "Most Popular Books";
-    if (type === "new-books") return "New Arrivals";
-    if (type === "like") return "Liked Books";
-    return "All Books";
-  };
+    return () => {
+      alive = false;
+    };
+  }, []);
 
   if (loading) {
     return (
       <div className="vb-wrap vb-wrap--center">
-        <h1 className="vb-title">{getTitle()}</h1>
+        <h1 className="vb-title">Books List</h1>
         <div className="vb-loading">Loading…</div>
       </div>
     );
@@ -120,9 +73,10 @@ export default function ViewAll() {
                Back
               </button>
     </div>
-      
+      <h1 className="vb-title">Books List</h1>
       <h1 className="vb-title">{getTitle()}</h1>
 
+      {/* Search bar (title/author) */}
       <SearchBar
         value={query}
         onChange={setQuery}
@@ -133,45 +87,76 @@ export default function ViewAll() {
       {err && <div className="vb-error">{err}</div>}
 
       {totalItems === 0 ? (
-        <div className="vb-empty">
-          {query ? `No matches for "${query}"` : "No books found"}
-        </div>
+        query ? (
+          <div className="vb-empty">No matches for “{query}”.</div>
+        ) : (
+          <div className="vb-empty">Oops! No records found</div>
+        )
       ) : (
-        <>
-          <section className="vb-grid">
-            {pageItems.map((b) => (
-              <article key={b.id} className="vb-card">
-                <div className="vb-card-media">
+        <section className="vb-grid">
+          {pageItems.map((b) => (
+            <article key={b.id} className="vb-card" aria-label={b.title}>
+              {/* Cover */}
+              <div className="vb-card-media">
+                {b.coverImage ? (
                   <img
-                    src={b.coverImage ? `http://localhost:8080${b.coverImage}` : "https://placehold.co"}
-                    alt={b.title}
+                    src={"http://localhost:8080" + b.coverImage}
+                    alt={`${b.title} cover`}
                     className="vb-card-img"
-                    onError={(e) => (e.currentTarget.src = "https://placehold.co")}
+                    loading="lazy"
+                    onError={(e) => {
+                      e.currentTarget.src =
+                        "https://placehold.co/600x900/eef4ff/1e293b?text=Book+Cover";
+                    }}
                   />
-                </div>
-                <div className="vb-card-body">
-                  <header className="vb-card-header">
-                    <h2 className="vb-card-title">{b.title}</h2>
-                    <div className="vb-card-meta">
-                      <span><strong>Author:</strong> {b.author}</span>
-                      <span><strong>Genre:</strong> {b.genre}</span>
-                    </div>
-                  </header>
-                  <p className="vb-card-desc">{b.description}</p>
-                </div>
-              </article>
-            ))}
-          </section>
+                ) : (
+                  <div className="vb-card-img vb-card-img--placeholder">
+                    No image
+                  </div>
+                )}
+              </div>
 
-          {totalItems > perPage && (
-            <Pagination
-              page={page}
-              perPage={perPage}
-              totalItems={totalItems}
-              onChange={setPage}
-            />
-          )}
-        </>
+              {/* Body: Category / Title / Author */}
+              <div className="vb-card-body">
+                <header className="vb-card-header">
+                  <h2 className="vb-card-title">{b.title}</h2>
+                  <div className="vb-card-meta">
+                    <span className="vb-meta-item">
+                      <strong>Author:</strong> {b.author}
+                    </span>
+                    <span className="vb-meta-item">
+                      <strong>Genre:</strong> {b.genre}
+                    </span>
+                    <span className="vb-meta-item">
+                      <strong>Published:</strong> {b.publicationDate}
+                    </span>
+                  </div>
+                </header>
+
+                <p className="vb-card-desc">{b.description}</p>
+
+                <div className="vb-card-footer">
+                  <div className="vb-card-loc">
+                    <strong>Available in:</strong> {b.availableLibraries}
+                  </div>
+                </div>
+              </div>
+            </article>
+          ))}
+        </section>
+      )}
+
+      {/* Pagination */}
+      {totalItems > perPage && (
+        <Pagination
+          page={page}
+          perPage={perPage}
+          totalItems={totalItems}
+          onChange={setPage}
+          primary1="#4F46E5"
+          primary2="#7C3AED"
+          maxButtons={9}
+        />
       )}
     </div>
   );
