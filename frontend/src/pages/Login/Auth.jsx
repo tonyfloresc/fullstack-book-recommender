@@ -49,7 +49,7 @@ export default function Auth() {
 
       try {
         const response = await loginUser(loginData);
-        console.log(response.status);
+        // console.log(response.status);
         if (response.status === 200 || response.status === 201) {
           toast.success("Welcome to the library !");
           localStorage.setItem("AUTH_TOKEN", response.data.token);
@@ -60,8 +60,8 @@ export default function Auth() {
           const status = error.response.status;
           const message = error.response.data?.message || "Error";
 
-          console.log("Status:", status);
-          console.log("Mensaje:", message);
+          // console.log("Status:", status);
+          // console.log("Mensaje:", message);
 
           toast.error(message);
         } else {

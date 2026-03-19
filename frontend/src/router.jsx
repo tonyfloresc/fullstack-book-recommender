@@ -34,11 +34,11 @@ const router = createBrowserRouter([
               { path: "editbook/:id", element: <BookForm /> },
               {
                   path: 'library',
-                  element: <LibrariesPage />,          // padre con <Outlet/>
+                  element: <LibrariesPage />,         
                   children: [
                     { index: true, element: <LibrariesTable /> },  // /library
-                    { path: 'new', element: <LibraryForm /> },     // /library/new
-                    { path: 'edit/:id', element: <LibraryForm /> } // /library/edit/123
+                    { path: 'new', element: <LibraryForm /> },    
+                    { path: 'edit/:id', element: <LibraryForm /> } 
                   ]
                 },
             ],
