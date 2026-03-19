@@ -10,6 +10,9 @@ import com.capstone.book.model.Library;
 import com.capstone.book.repository.BookRepository;
 import com.capstone.book.repository.LibraryRepository;
 
+import com.capstone.book.exception.LibraryException;
+import com.capstone.book.exception.BookException;
+
 import jakarta.transaction.Transactional;
 import lombok.extern.log4j.Log4j2;
 
@@ -63,11 +66,11 @@ public class LibraryService {
      * @return Library entity if found
      * @throws RuntimeException if library does not exist
      */
-    public Library getById(Long id){
+    public Library getById(Long id) throws LibraryException {
         log.debug("Retrieving library by ID: {}", id);
         return libraryRepo.findById(id).orElseThrow(() -> {
             log.error("Library not found with ID: {}", id);
-            return new RuntimeException("Library not found: " + id);
+            return new LibraryException("Library not found: " + id);
         });
     }
 
@@ -80,11 +83,11 @@ public class LibraryService {
      * @param library Updated library data
      * @return Updated Library entity
      */
-    public Library editLibrary(Long id, Library library){
+    public Library editLibrary(Long id, Library library) throws LibraryException {
         log.info("Updating library with ID: {}", id);
         Library uploadLibrary = libraryRepo.findById(id).orElseThrow(() -> {
             log.warn("Attempted to update non-existent library with ID: {}", id);
-            return new RuntimeException("Library not found: " + id);
+            return new LibraryException("Library not found: " + id);
         });
         
         uploadLibrary.setName(library.getName());
@@ -100,7 +103,7 @@ public class LibraryService {
      * @param id Library ID
      * @return true if deletion is successful, false otherwise
      */
-    public Boolean deleteLibrary(Long id){
+    public Boolean deleteLibrary(Long id) throws LibraryException {
         log.info("Deleting library with ID: {}", id);
         if (id != null) {
             libraryRepo.deleteById(id);
@@ -123,18 +126,18 @@ public class LibraryService {
      * @return Library entity after association
      */
     @Transactional
-    public Library addBookToLibrary(Long libraryId, Integer bookId) {
+    public Library addBookToLibrary(Long libraryId, Integer bookId) throws LibraryException, BookException {
     log.info("Associating book ID {} with library ID {}", bookId, libraryId);
     Library lib = libraryRepo.findById(libraryId)
         .orElseThrow(() -> {
             log.warn("Library not found: {}", libraryId);
-            return new RuntimeException("Library not found: " + libraryId);
+            return new LibraryException("Library not found: " + libraryId);
         });
 
     Book book = bookRepo.findById(bookId)
         .orElseThrow(() -> {
             log.warn("Book not found: {}", bookId);
-            return new RuntimeException("Book not found: " + bookId);
+            return new BookException("Book not found: " + bookId);
         });
 
     // Synchronizes both sides of the relationship (Book ↔ Library)
@@ -157,18 +160,18 @@ public class LibraryService {
      */
 
     @Transactional
-    public Library removeBookFromLibrary(Long libraryId, Integer bookId) {
+    public Library removeBookFromLibrary(Long libraryId, Integer bookId) throws LibraryException, BookException {
     log.info("Removing book ID {} from library ID {}", bookId, libraryId);
     Library lib = libraryRepo.findById(libraryId)
         .orElseThrow(() -> {
             log.warn("Library not found: {}", libraryId);
-            return new RuntimeException("Library not found: " + libraryId);
+            return new LibraryException("Library not found: " + libraryId);
         });
 
     Book book = bookRepo.findById(bookId)
         .orElseThrow(() -> {
             log.warn("Book not found: {}", bookId);
-            return new RuntimeException("Book not found: " + bookId);
+            return new BookException("Book not found: " + bookId);
         });
 
     // Idempotent: if it's not there, it doesn't fail
