@@ -1,7 +1,5 @@
-
 import React, { useEffect, useState } from 'react';
 import './SearchBarViewBook.css';
-
 
 export default function SearchBar({
   value = '',
@@ -11,14 +9,15 @@ export default function SearchBar({
   autoFocus = false,
   className = '',
 }) {
+  // Local input state (decoupled from parent for debounce support)
   const [local, setLocal] = useState(value);
 
-  // Mantén sincronizado si el padre cambia 'value'
+  // Keep local state in sync if parent value changes
   useEffect(() => {
     setLocal(value);
   }, [value]);
 
-  // Notifica cambios con (o sin) debounce
+  // Notify parent on value change (with or without debounce)
   useEffect(() => {
     if (typeof onChange !== 'function') return;
 
@@ -32,18 +31,25 @@ export default function SearchBar({
 
   return (
     <div className={`vb-search ${className}`}>
-      {/* Icon search */}
+      {/* Search icon */}
       <span className="vb-search__icon" aria-hidden="true">
         <svg width="18" height="18" viewBox="0 0 24 24" fill="none">
-          <path d="M21 21l-4.2-4.2m1.2-5.3a7 7 0 11-14 0 7 7 0 0114 0z"
-                stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"/>
+          <path
+            d="M21 21l-4.2-4.2m1.2-5.3a7 7 0 11-14 0 7 7 0 0114 0z"
+            stroke="currentColor"
+            strokeWidth="2"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+          />
         </svg>
       </span>
 
-      
-      <label htmlFor="book-search" className="vb-search__label">Search</label>
+      {/* Accessible label for screen readers */}
+      <label htmlFor="book-search" className="vb-search__label">
+        Search
+      </label>
 
-     
+      {/* Search input field */}
       <input
         id="book-search"
         type="search"
@@ -54,7 +60,7 @@ export default function SearchBar({
         autoFocus={autoFocus}
       />
 
-     
+      {/* Clear button (visible only when input has value) */}
       {local && (
         <button
           type="button"

@@ -2,19 +2,24 @@
 import React, { useEffect, useMemo, useRef, useState } from "react";
 import "./BookCarousel.css";
 
-/** Single book card – now with META row and conditional ID for ADMIN */
-function BookCard({ book, onClick, isAdmin, onToggleLike, isLiked }) { // 🆕 props
-  const liked = isLiked?.(book) || false; // 🆕 estado visual del like
+/* --------------------------------------------------------------------------
+ * BookCard
+ * - Single card for a book: cover, tag, title, author, meta, like button.
+ * - Uses isLiked(book) to derive visual heart state.
+ * - Calls onToggleLike without triggering the card click (stopPropagation).
+ * ------------------------------------------------------------------------ */
+function BookCard({ book, onClick, isAdmin, onToggleLike, isLiked }) { // props
+  const liked = isLiked?.(book) || false; // derived like visual state
 
   return (
     <button
       type="button"
       className="bc-card"
-      onClick={() => onClick?.(book)}
+      onClick={() => onClick?.(book)}      // card click handler (e.g., open modal)
       aria-label={book.title}
     >
       <div className="bc-card__inner">
-        {/* 🆕 añadimos la clase para reutilizar tu estilo del corazón y position:relative */}
+        {/* Media area: book cover + like overlay, positioned relative */}
         <div
           className="bc-card__media homepage-book-cover-wrap"
           style={{ position: "relative" }}
@@ -25,28 +30,29 @@ function BookCard({ book, onClick, isAdmin, onToggleLike, isLiked }) { // 🆕 p
             loading="lazy"
             onError={(e) => {
               e.currentTarget.src =
-                "https://placehold.co/600x900/eef4ff/1e293b?text=Book+Cover";
+                "https://placehold.co/600x900/eef4ff/1e293b?text=Book+Cover"; // graceful fallback
             }}
           />
 
-          {/* 🆕 Botón corazón overlay */}
+          {/* Like overlay button: toggles like, does not trigger card click */}
           <button
             type="button"
             className={`homepage-like-button ${liked ? "liked" : ""}`}
             aria-label={liked ? "Unlike" : "Like"}
             onClick={(e) => {
-              e.stopPropagation(); // no abrir modal
-              onToggleLike?.(e, book);
+              e.stopPropagation();        // prevent opening modal via parent button
+              onToggleLike?.(e, book);    // delegate to parent logic
             }}
           >
-            {/* Si usas PrimeIcons, esto pinta el ícono. Si no, puedes dejar un ♥ como respaldo */}
+            {/* PrimeIcons heart classes; fallback could be a unicode heart */}
             <i className={liked ? "pi pi-heart-fill" : "pi pi-heart"} />
-            {/* Respaldo opcional si no tienes PrimeIcons:
+            {/* Optional fallback (if no PrimeIcons):
                 <span style={{fontSize: 16, lineHeight: 1}}>♥</span>
             */}
           </button>
         </div>
 
+        {/* Card body: tag, title, author, meta (date + admin-only ID) */}
         <div className="bc-card__body">
           <p className="bc-card__tag">
             {(book.genre || "Book").toUpperCase()}
@@ -70,6 +76,13 @@ function BookCard({ book, onClick, isAdmin, onToggleLike, isLiked }) { // 🆕 p
   );
 }
 
+/* --------------------------------------------------------------------------
+ * BookCarousel
+ * - Horizontal carousel of BookCard components.
+ * - Paging modes: "two" (max 2 pages) or full (ceil(items/visible)).
+ * - Measures card width and CSS gap to compute smooth scroll offsets.
+ * - Provides prev/next controls and pagination dots.
+ * ------------------------------------------------------------------------ */
 export default function BookCarousel({
   books,
   visible = 5,
@@ -78,29 +91,38 @@ export default function BookCarousel({
   paging = "two",
   isAdmin = false,
   onToggleLike,  
-  isLiked,       }) {
+  isLiked,
+}) {
+  // Memo: apply maxItems limit if provided
   const items = useMemo(() => {
     const arr = books ?? [];
     return typeof maxItems === "number" ? arr.slice(0, maxItems) : arr;
   }, [books, maxItems]);
 
+  // Memo: compute total pages based on paging mode
   const pages = useMemo(() => {
     if (paging === "two") {
-      return items.length <= visible ? 1 : 2;
+      return items.length <= visible ? 1 : 2; // limited to 1 or 2 pages
     }
-    return Math.max(1, Math.ceil(items.length / visible));
+    return Math.max(1, Math.ceil(items.length / visible)); // full pagination
   }, [items.length, visible, paging]);
 
+  // Current page index (0-based)
   const [page, setPage] = useState(0);
 
+  // Refs to the scrollable viewport and the track container
   const viewportRef = useRef(null);
   const trackRef = useRef(null);
 
+  // Clamp page when total pages shrink
   useEffect(() => {
     if (page > pages - 1) setPage(pages - 1);
   }, [pages, page]);
 
+  // Measurement state for card width and CSS gap (defaults are safe)
   const [measure, setMeasure] = useState({ cardWidth: 220, gap: 16 });
+
+  // Effect: read gap and first card width; re-measure on resize and item count changes
   useEffect(() => {
     const track = trackRef.current;
     if (!track) return;
@@ -130,6 +152,7 @@ export default function BookCarousel({
     };
   }, [items.length]);
 
+  // Scroll to a target page: clamp, set page, compute offset, smooth scroll
   const scrollToPage = (target) => {
     const clamped = Math.max(0, Math.min(target, pages - 1));
     setPage(clamped);
@@ -142,10 +165,12 @@ export default function BookCarousel({
     viewport.scrollTo({ left: offset, behavior: "smooth" });
   };
 
+  // Early return when there are no items to render
   if (!items.length) return null;
 
   return (
     <div className="bc">
+      {/* Prev control: goes to previous page, disabled on first page */}
       <button
         className="bc-ctrl bc-ctrl--prev"
         onClick={() => scrollToPage(page - 1)}
@@ -155,6 +180,7 @@ export default function BookCarousel({
         ‹
       </button>
 
+      {/* Viewport with the horizontal track of cards */}
       <div className="bc-viewport" ref={viewportRef}>
         <div className="bc-track" ref={trackRef}>
           {items.map((b) => (
@@ -163,13 +189,14 @@ export default function BookCarousel({
               book={b}
               onClick={onCardClick}
               isAdmin={isAdmin}
-              onToggleLike={onToggleLike} // 🆕
-              isLiked={isLiked}           // 🆕
+              onToggleLike={onToggleLike} // pass like handler
+              isLiked={isLiked}           // pass liked-state predicate
             />
           ))}
         </div>
       </div>
 
+      {/* Next control: goes to next page, disabled on last page */}
       <button
         className="bc-ctrl bc-ctrl--next"
         onClick={() => scrollToPage(page + 1)}
@@ -179,6 +206,7 @@ export default function BookCarousel({
         ›
       </button>
 
+      {/* Pagination dots: one dot per page, clickable navigation */}
       <div className="bc-dots">
         {Array.from({ length: pages }).map((_, i) => (
           <button
