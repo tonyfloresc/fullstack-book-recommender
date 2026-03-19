@@ -5,7 +5,6 @@ import com.capstone.book.model.Book;
 import com.capstone.book.service.BookService;
 
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.data.domain.Page;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.prepost.PreAuthorize;
@@ -104,14 +103,6 @@ public class BookController {
         return ResponseEntity.ok(service.getTop15Recent());
     }
 
-    @GetMapping("/page")
-    public ResponseEntity<Page<Book>> getBooksPaged(
-            @RequestParam(defaultValue = "0") int page,
-            @RequestParam(defaultValue = "10") int size) {
-        Page<Book> result = service.getBooksPagedRecentFirst(page, size);
-        return ResponseEntity.ok(result);
-    }
-
     @PostMapping("/{bookId}/{libId}")
     @PreAuthorize("hasRole('ADMIN')")
     public ResponseEntity<?> addLibraryToBook(
@@ -138,16 +129,7 @@ public class BookController {
         return ResponseEntity.status(201).body(service.addLibrariesToBook(bookId, libraryId));
     }
 
-    @GetMapping("/search")
-    public ResponseEntity<?> searchBooks(
-            @RequestParam("q") String q,
-            @RequestParam(defaultValue = "0") int page,
-            @RequestParam(defaultValue = "10") int size) {
-        return ResponseEntity.ok(service.search(q, page, size));
-    }
-
     @PostMapping("/likes/{bookId}/{userId}")
-    // @PreAuthorize("hasRole('ADMIN')")
     public ResponseEntity<?> addLike(
             @PathVariable("bookId") Integer bookId,
             @PathVariable("userId") Long userId) {
@@ -155,7 +137,6 @@ public class BookController {
     }
 
     @DeleteMapping("/likes/{bookId}/{userId}")
-    // @PreAuthorize("hasRole('ADMIN')")
     public ResponseEntity<?> removeLike(
             @PathVariable("bookId") Integer bookId,
             @PathVariable("userId") Long userId) {
