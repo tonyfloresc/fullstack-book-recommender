@@ -3,6 +3,10 @@ import { Link, NavLink, useLocation, useNavigate } from "react-router-dom";
 import "./BookRecommenderNavBar.css";
 import { getRoleFromToken } from "../utils/authUtil";
 
+/* =========== * BookRecommenderNavBar * - Top navigation bar with role-based actions and an auto-hide on scroll. 
+* - Integrates with react-router for SPA navigation. * - Includes a small settings menu with logout. *
+ =========== */
+
 export default function BookRecommenderNavBar() {
   const role = getRoleFromToken();
 
