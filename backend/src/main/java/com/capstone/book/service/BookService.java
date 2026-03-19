@@ -9,7 +9,6 @@ import com.capstone.book.repository.LibraryRepository;
 import com.capstone.book.repository.UserRepository;
 
 import org.springframework.beans.factory.annotation.Value;
-import org.springframework.data.domain.*;
 import org.springframework.security.core.Authentication;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -28,19 +27,30 @@ import java.util.*;
 
 import lombok.extern.log4j.Log4j2;
 
+
+/**
+ * Service layer responsible for handling Book-related business logic.
+ * Manages CRUD operations, file storage, pagination, search functionality,
+ * likes system, and many-to-many relationships with Library and User entities.
+ */
 @Service
 @Transactional
 @Log4j2
 public class BookService {
+    
+    // Repository for Book persistence and querying
     @Autowired
     private BookRepository bookRepository;
-
+    
+    // Repository used to manage Book-Library relationships
     @Autowired
     private LibraryRepository libraryRepo;
 
+    // Repository used for Book-User (likes) relationships
     @Autowired
     private UserRepository userRepo;
 
+    // Directory where book cover images are stored
     @Value("${app.upload-dir}")
     private String uploadDir;
 
@@ -48,6 +58,13 @@ public class BookService {
         return bookRepository.findAll();
     }
 
+    
+    
+    /**
+     * Retrieves a book by its identifier.
+     *
+     * @throws BookException if the book does not exist
+     */
     public Book getBookById(Integer id) throws BookException {
         log.debug("Retrieving book by ID: {}", id);
         return bookRepository.findById(id)
@@ -57,7 +74,15 @@ public class BookService {
                 });
     }
 
-    // --- CREATE ---
+    
+    
+    // ===================== CREATE =====================
+
+    /**
+     * Creates a new book with an associated cover image and optional libraries.
+     * Saves the image to disk and persists the book entity.
+     */
+
     public Book addBook(Book book, MultipartFile image, List<Long> libraryIds) throws BookException {
         log.info("Adding new book with title: {}", book.getTitle());
 
@@ -89,7 +114,13 @@ public class BookService {
         return bookRepository.save(book);
     }
 
-    // --- UPDATE ---
+    
+    // ===================== UPDATE =====================
+
+    /**
+     * Updates an existing book, including metadata, image replacement,
+     * and library associations.
+     */
     public Book updateBook(Integer id, Book updated, MultipartFile newImage, List<Long> libraryIds)
             throws BookException {
         log.info("Updating book with ID: {}", id);
@@ -136,6 +167,10 @@ public class BookService {
     }
 
     // --- DELETE ---
+    
+    /**
+     * Deletes a book and its associated stored image.
+     */
     public void deleteBook(Integer id) throws BookException {
         log.info("Deleting book with ID: {}", id);
         Book book = bookRepository.findById(id)
@@ -148,32 +183,38 @@ public class BookService {
         bookRepository.deleteById(id);
     }
 
+    
+    // ===================== QUERYING =====================
+
+    /**
+     * Retrieves books ordered by most recent creation date.
+     */
     public List<Book> getMostRecent() {
         return bookRepository.findAllByOrderByAddedDateDesc();
     }
 
+    
+    /**
+     * Retrieves the top 15 most liked books.
+     */
     public List<Book> getTop15MostLiked() {
         return bookRepository.findTop15MostLikedBooks();
     }
 
+    
+    /**
+     * Retrieves the 15 most recently added books.
+     */
     public List<Book> getTop15Recent() {
         return bookRepository.findTop15RecentBooks();
     }
 
-    public Page<Book> getBooksPagedRecentFirst(int page, int size) {
-        if (size <= 0)
-            size = 5; // default: 10
-        if (page < 0)
-            page = 0; // avoid negatives
 
-        Pageable pageable = PageRequest.of(
-                page,
-                size);
+    // ===================== RELATIONSHIP MANAGEMENT =====================
 
-        return bookRepository.findAll(pageable);
-    }
-
-    // --- Relationship functionalities ---
+    /**
+     * Associates a Book with a Library using the owning side.
+     */
     @Transactional
     public Book addLibraryToBook(Integer bookId, Long libraryId) {
         log.info("Associating book ID {} with library ID {}", bookId, libraryId);
@@ -195,6 +236,10 @@ public class BookService {
         return bookRepository.save(book);// Owning side
     }
 
+    
+    /**
+     * Removes the association between a Book and a Library.
+     */
     @Transactional
     public Book removeLibraryFromBook(Integer bookId, Long libraryId) {
         log.info("Removing book ID {} from library ID {}", bookId, libraryId);
@@ -218,8 +263,10 @@ public class BookService {
         return book;
     }
 
-    // Add libraries to book
-
+    
+    /**
+     * Adds multiple libraries to a book.
+     */
     @Transactional
     public Book addLibrariesToBook(Integer bookId, Collection<Long> libraryIds) {
 
@@ -234,28 +281,6 @@ public class BookService {
 
         return bookRepository.save(book);
 
-    }
-
-    // --- Helper: Save file ---
-    private String saveImage(MultipartFile file) throws BookException {
-        try {
-            // Create directory if needed
-            Path uploadPath = Paths.get(uploadDir);
-            Files.createDirectories(uploadPath);
-
-            // Extension
-            String original = file.getOriginalFilename();
-            String ext = original.substring(original.lastIndexOf('.'));
-            String filename = UUID.randomUUID() + ext;
-
-            Path target = uploadPath.resolve(filename);
-            Files.copy(file.getInputStream(), target, StandardCopyOption.REPLACE_EXISTING);
-
-            return "/uploads/" + filename;
-
-        } catch (IOException e) {
-            throw new BookException("Error saving image: " + e.getMessage());
-        }
     }
 
     @Transactional
@@ -301,32 +326,12 @@ public class BookService {
         return book;
     }
 
-    // --- Helper: Delete file ---
-    private void deleteStoredImage(String webPath) {
-        if (webPath == null || webPath.isEmpty())
-            return;
+    
+    // ===================== USER CONTEXT =====================
 
-        String filename = Paths.get(webPath).getFileName().toString();
-        Path path = Paths.get(uploadDir).resolve(filename);
-
-        try {
-            Files.deleteIfExists(path);
-        } catch (IOException ignored) {
-        }
-    }
-
-    public Page<Book> search(String q, int page, int size) {
-        if (size <= 0)
-            size = 10;
-        if (page < 0)
-            page = 0;
-
-        Pageable pageable = PageRequest.of(page, size, Sort.by(Sort.Direction.DESC, "addedDate"));
-        if (q == null || q.trim().isEmpty()) {
-            return bookRepository.findAll(pageable);
-        }
-        return bookRepository.search(q.trim(), pageable);
-    }
+    /**
+     * Retrieves all books liked by the currently authenticated user.
+     */
 
     public List<Book> getCurrentUserLikedBooksAll() {
         Authentication auth = SecurityContextHolder.getContext().getAuthentication();
@@ -339,6 +344,44 @@ public class BookService {
                 .orElseThrow(() -> new RuntimeException("User not found with email: " + email));
 
         return bookRepository.findAllLikedBooksByUserId(user.getId());
+    }
+
+    // --- Helper: Save file ---
+    private String saveImage(MultipartFile file) throws BookException {
+        try {
+            // Create directory if needed
+            Path uploadPath = Paths.get(uploadDir);
+            Files.createDirectories(uploadPath);
+
+            // Extension
+            String original = file.getOriginalFilename();
+            String ext = original.substring(original.lastIndexOf('.'));
+            String filename = UUID.randomUUID() + ext;
+
+            Path target = uploadPath.resolve(filename);
+            Files.copy(file.getInputStream(), target, StandardCopyOption.REPLACE_EXISTING);
+
+            return "/uploads/" + filename;
+
+        } catch (IOException e) {
+            throw new BookException("Error saving image: " + e.getMessage());
+        }
+    }
+
+    
+
+    // --- Helper: Delete file ---
+    private void deleteStoredImage(String webPath) {
+        if (webPath == null || webPath.isEmpty())
+            return;
+
+        String filename = Paths.get(webPath).getFileName().toString();
+        Path path = Paths.get(uploadDir).resolve(filename);
+
+        try {
+            Files.deleteIfExists(path);
+        } catch (IOException ignored) {
+        }
     }
 
 }
