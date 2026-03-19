@@ -61,7 +61,7 @@ public class JwtAuthFilter extends OncePerRequestFilter {
                     UsernamePasswordAuthenticationToken authToken =
                             new UsernamePasswordAuthenticationToken(user, null, user.getAuthorities());
 
-                    // Attach request details (IP, session, etc.)
+                    // Attach request details
                     authToken.setDetails(new WebAuthenticationDetailsSource().buildDetails(request));
 
                     // Store authentication in the current security context

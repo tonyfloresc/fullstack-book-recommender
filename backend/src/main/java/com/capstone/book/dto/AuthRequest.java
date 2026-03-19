@@ -1,5 +1,9 @@
 package com.capstone.book.dto;
 
+/**
+ * Data Transfer Object for authentication requests.
+ * Encapsulates the user credentials (email and password) required for login.
+ */
 public class AuthRequest {
     private String email;
     private String password;

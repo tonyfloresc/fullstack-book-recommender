@@ -1,5 +1,9 @@
 package com.capstone.book.dto;
 
+/**
+ * Data Transfer Object for user registration requests.
+ * Encapsulates the necessary information to create a new user account.
+ */
 public class RegisterRequest {
     private String email;
     private String password;

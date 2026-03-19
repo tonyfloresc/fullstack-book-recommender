@@ -1,5 +1,9 @@
 package com.capstone.book.dto;
 
+/**
+ * Data Transfer Object for authentication responses.
+ * Contains the JWT token returned after a successful login or registration.
+ */
 public class AuthResponse {
     private String token;
 

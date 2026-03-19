@@ -1,6 +1,7 @@
 package com.capstone.book.service;
 
 import com.capstone.book.exception.BookException;
+import com.capstone.book.exception.LibraryException;
 import com.capstone.book.model.Book;
 import com.capstone.book.model.Library;
 import com.capstone.book.model.User;
@@ -83,7 +84,7 @@ public class BookService {
      * Saves the image to disk and persists the book entity.
      */
 
-    public Book addBook(Book book, MultipartFile image, List<Long> libraryIds) throws BookException {
+    public Book addBook(Book book, MultipartFile image, List<Long> libraryIds) throws BookException, LibraryException {
         log.info("Adding new book with title: {}", book.getTitle());
 
         if (image == null || image.isEmpty()) {
@@ -106,7 +107,7 @@ public class BookService {
         if (libraryIds != null) {
             for (Long libId : libraryIds) {
                 Library lib = libraryRepo.findById(libId)
-                        .orElseThrow(() -> new RuntimeException("Library not found: " + libId));
+                        .orElseThrow(() -> new LibraryException("Library not found: " + libId));
                 book.addLibrary(lib);
             }
         }
@@ -122,7 +123,7 @@ public class BookService {
      * and library associations.
      */
     public Book updateBook(Integer id, Book updated, MultipartFile newImage, List<Long> libraryIds)
-            throws BookException {
+            throws BookException, LibraryException {
         log.info("Updating book with ID: {}", id);
 
         Book existing = bookRepository.findById(id)
@@ -158,7 +159,7 @@ public class BookService {
         for (Long idLib : newIds) {
             if (current.stream().noneMatch(l -> l.getId().equals(idLib))) {
                 Library lib = libraryRepo.findById(idLib)
-                        .orElseThrow(() -> new RuntimeException("Library not found: " + idLib));
+                        .orElseThrow(() -> new LibraryException("Library not found: " + idLib));
                 existing.addLibrary(lib);
             }
         }
@@ -216,18 +217,18 @@ public class BookService {
      * Associates a Book with a Library using the owning side.
      */
     @Transactional
-    public Book addLibraryToBook(Integer bookId, Long libraryId) {
+    public Book addLibraryToBook(Integer bookId, Long libraryId) throws BookException, LibraryException {
         log.info("Associating book ID {} with library ID {}", bookId, libraryId);
         Book book = bookRepository.findById(bookId)
                 .orElseThrow(() -> {
                     log.warn("Book not found: {}", bookId);
-                    return new RuntimeException("Book not found " + bookId);
+                    return new BookException("Book not found " + bookId);
                 });
 
         Library lib = libraryRepo.findById(libraryId)
                 .orElseThrow(() -> {
                     log.warn("Library not found: {}", libraryId);
-                    return new RuntimeException("Library not found: " + libraryId);
+                    return new LibraryException("Library not found: " + libraryId);
                 });
 
         // Use the helper from book
@@ -241,18 +242,18 @@ public class BookService {
      * Removes the association between a Book and a Library.
      */
     @Transactional
-    public Book removeLibraryFromBook(Integer bookId, Long libraryId) {
+    public Book removeLibraryFromBook(Integer bookId, Long libraryId) throws BookException, LibraryException {
         log.info("Removing book ID {} from library ID {}", bookId, libraryId);
         Book book = bookRepository.findById(bookId)
                 .orElseThrow(() -> {
                     log.warn("Book not found: {}", bookId);
-                    return new RuntimeException("Book not found " + bookId);
+                    return new BookException("Book not found " + bookId);
                 });
 
         Library lib = libraryRepo.findById(libraryId)
                 .orElseThrow(() -> {
                     log.warn("Library not found: {}", libraryId);
-                    return new RuntimeException("Library not found: " + libraryId);
+                    return new LibraryException("Library not found: " + libraryId);
                 });
 
         if (book.getLibraries().contains(lib)) {
@@ -268,14 +269,14 @@ public class BookService {
      * Adds multiple libraries to a book.
      */
     @Transactional
-    public Book addLibrariesToBook(Integer bookId, Collection<Long> libraryIds) {
+    public Book addLibrariesToBook(Integer bookId, Collection<Long> libraryIds) throws BookException, LibraryException {
 
         Book book = bookRepository.findById(bookId)
-                .orElseThrow(() -> new RuntimeException("Book not found: " + bookId));
+                .orElseThrow(() -> new BookException("Book not found: " + bookId));
 
         for (Long libId : libraryIds) {
             Library lib = libraryRepo.findById(libId)
-                    .orElseThrow(() -> new RuntimeException("Library not found: " + libId));
+                    .orElseThrow(() -> new LibraryException("Library not found: " + libId));
             book.addLibrary(lib);
         }
 
@@ -284,12 +285,12 @@ public class BookService {
     }
 
     @Transactional
-    public Book addLikes(Integer bookId, Long userId) {
+    public Book addLikes(Integer bookId, Long userId) throws BookException {
         log.info("User {} adding a like to Book {}", userId, bookId);
         Book book = bookRepository.findById(bookId)
                 .orElseThrow(() -> {
                     log.warn("Book not found: {}", bookId);
-                    return new RuntimeException("Book not found " + bookId);
+                    return new BookException("Book not found " + bookId);
                 });
 
         User user = userRepo.findById(userId)
@@ -304,12 +305,12 @@ public class BookService {
     }
 
     @Transactional
-    public Book removeLikes(Integer bookId, Long userId) {
+    public Book removeLikes(Integer bookId, Long userId) throws BookException {
         log.info("User {} removing a like from Book {}", userId, bookId);
         Book book = bookRepository.findById(bookId)
                 .orElseThrow(() -> {
                     log.warn("Book not found: {}", bookId);
-                    return new RuntimeException("Book not found " + bookId);
+                    return new BookException("Book not found " + bookId);
                 });
 
         User user = userRepo.findById(userId)
