@@ -281,8 +281,4 @@ Log out and sign in again so the new role is included in your token.
 
 <!-- TODO: add GitHub handles for Alejandra and Manuel (and Manuel's full name) -->
 
-### My contributions
-- Built the first version of the **Home page** and the **navigation bar** (React + CSS), the main screens users see after signing in.
-- Wired the Home page into the app's layout and routes (`Layout.jsx`, `router.jsx`).
-- Refactored the Home page and navbar styles into reusable CSS classes and polished the final UI.
-- Merged the frontend and backend repositories into this monorepo, preserving the full commit history, and wrote the project documentation.
+
