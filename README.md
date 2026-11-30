@@ -192,8 +192,8 @@ Full interactive docs at **`http://localhost:8080/swagger-ui.html`** once the ba
 
 ### 1. Clone the repository
 ```bash
-git clone https://github.com/tonyfloresc/book-recommender.git
-cd book-recommender
+git clone https://github.com/tonyfloresc/fullstack-book-recommender.git
+cd fullstack-book-recommender
 ```
 
 ### 2. Start the backend
