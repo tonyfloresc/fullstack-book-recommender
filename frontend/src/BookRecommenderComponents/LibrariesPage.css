@@ -1,0 +1,39 @@
+.page-shell {
+  padding: 28px 24px;
+  max-width: 1200px;
+  margin: 0 auto;
+}
+
+.glass-window {
+  background: rgba(255, 255, 255, 0.92);
+  backdrop-filter: blur(14px);
+  border: 1px solid rgba(15, 23, 42, 0.08);
+  box-shadow: 0 8px 24px rgba(15, 23, 42, 0.08);
+  border-radius: 20px;
+  padding: 18px;
+}
+
+.glass-window__header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  padding: 4px 6px 14px;
+  border-bottom: 1px solid rgba(15, 23, 42, 0.08);
+}
+
+.glass-window__title h1 {
+  margin: 0;
+  font-size: 1.25rem;
+  color: #0f172a;
+  font-weight: 800;
+}
+.glass-window__title p {
+  margin: 6px 0 0;
+  color: #64748b;
+  font-weight: 600;
+}
+
+.glass-window__content {
+  padding-top: 16px;
+}

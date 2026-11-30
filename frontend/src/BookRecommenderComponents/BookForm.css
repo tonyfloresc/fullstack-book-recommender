@@ -1,0 +1,26 @@
+/* Importante: el contenedor debe ser relative */
+.homepage-book-cover-wrap { position: relative; }
+
+/* Botón corazón */
+.homepage-like-button {
+  position: absolute;
+  top: 12px;
+  right: 12px;
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.85);
+  backdrop-filter: blur(4px);
+  border: 1px solid rgba(255, 255, 255, 0.5);
+  color: #000000;
+  display: grid;
+  place-items: center;
+  font-size: 1.1rem;
+  cursor: pointer;
+  transition: all 0.2s ease;
+  z-index: 10;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+}
+.homepage-like-button:hover { transform: scale(1.1); color: #ef4444; }
+.homepage-like-button.liked { color: #ef4444; background: #ffffff; }
+.homepage-like-button i { margin-top: 2px; }
